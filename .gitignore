@@ -1,0 +1,20 @@
+*.sav
+*.bak
+*.log
+*.dmp
+*.zip
+*.exe
+*.dll
+*.tmp
+__pycache__/
+*.pyc
+/vanilla/
+/ACE/
+/Test Stellaris/
+/logs/
+/save games/
+/events/
+/common/
+/localisation/
+/gfx/
+/private/

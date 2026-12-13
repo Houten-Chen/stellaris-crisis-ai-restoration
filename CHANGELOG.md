@@ -1,0 +1,21 @@
+# Changelog
+
+## 0.3.2
+
+Lock fleets during active bombardment. Add recovery after displacement and a release mode for safe removal.
+
+## 0.3.1
+
+Switch to passive stance in orbit, remember the assigned target and resume aggressive stance on release.
+
+## 0.3.0
+
+Check entering fleets and active sieges. Distribute targets across fleets and temporarily delay FTL while hostile colonies remain.
+
+## 0.2.0
+
+Restore portal-based reinforcement checks, recover interrupted cycles, replenish constructors and adjust empty-system takeover.
+
+## 0.1.0
+
+Add post-battle and monthly checks for fleets overlooking hostile colonies.
