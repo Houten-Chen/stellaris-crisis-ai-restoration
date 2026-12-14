@@ -1,5 +1,7 @@
 # Event analysis
 
+> Historical notes on the retired fleet experiment. For the current starbase patch, see the [shared report](../legacy-crises-common/README.md).
+
 ## Reinforcement failure
 
 A protected portal can belong to the portal holder while its system belongs to another empire. In 4.6.2, the territorial checks in crisis.1260, 1265, 1266 and 1267 can reject a surviving portal. A failed callback can also prevent the next callback from being scheduled. A single save cannot establish when the chain stopped.

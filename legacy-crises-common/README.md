@@ -161,13 +161,25 @@ The patch adds no constructors, reinforcements, purge modifiers or bombardment o
 
 ## Installation and removal
 
-This standalone patch targets Stellaris 4.6.2 (9281) on Windows. It changes the game checksum. Keep a separate save. Other patches that edit the same events, including Roxelana 0.3.2, can conflict. Follow the earlier patch's removal instructions before switching. If upgrading from [0.1.0](https://github.com/Houten-Chen/stellaris-crisis-ai-restoration/blob/7cb365918397160adfe52c47e0d38eaccdca8e4c/legacy-crises-common/LegacyCrisisStarbases-0.1.0.bat), use that version's **2** option first.
+This standalone patch targets Stellaris 4.6.2 (9281) on Windows. It changes the game checksum. Keep a separate save. Other patches that edit the same events can conflict. Follow the earlier patch's removal instructions before switching. If upgrading from [0.1.0](https://github.com/Houten-Chen/stellaris-crisis-ai-restoration/blob/7cb365918397160adfe52c47e0d38eaccdca8e4c/legacy-crises-common/LegacyCrisisStarbases-0.1.0.bat), use that version's **2** option first.
 
 1. Close Stellaris. Open [LegacyCrisisStarbases-0.1.1.bat](./LegacyCrisisStarbases-0.1.1.bat), choose **Download raw file** and place it beside `stellaris.exe`.
 2. Run the BAT and choose **1** to install. Keep the BAT and the `LCR-011-*.bak` and `.bak.added` files together in the game directory.
 3. To restore, close Stellaris and choose **2** before updating the game or applying other patches. This restores the files as they were at first install and removes files added by this patch. Changes made to those files after installation will be lost on restore. Saves are never edited.
 
-The installer locates the nine event definitions and the script blocks it edits. It accepts unrelated file changes without a whole-file fingerprint check. If it cannot identify a target uniquely, it reports the file and event before writing anything. A successful match does not guarantee compatibility with every mod.
+### Installer checks
+
+**The installer checks the event definitions and the code blocks it edits.** It uses event IDs and script structure. It does not compare whole-file hashes, rely on fixed line numbers, check the game version or scan running processes.
+
+Each of the nine events below must have one matching top-level definition and one `immediate` block. For events already patched, the installer recognizes the replacement and skips that edit. Otherwise each required block must match exactly once.
+
+| Event IDs | Required code blocks |
+| --- | --- |
+| `crisis.265`, `crisis.2610`, `crisis.1320` | The no-colonies condition and the five-day handoff that saves the system and schedules the corresponding replacement event. |
+| `crisis.266`, `crisis.2611`, `crisis.1321` | The saved-system replacement branch with `create_starbase` and its following `else_if` branch with the 30-day retry. |
+| `crisis.202`, `crisis.2044`, `crisis.1011` | The system-level construction block that checks for an existing starbase and calls `create_starbase` after colony resolution. |
+
+If a required match is missing or ambiguous, installation stops **before any files are written** and reports the file, event and failed match. Unrelated edits elsewhere in a file are allowed. Successful matching does not guarantee compatibility with other mods that change the same events.
 
 The installer edits `events/crisis_events_1.txt`, `events/crisis_events_2.txt` and `events/crisis_events_3.txt`. It supplies `events/lcr_starbase.txt` and `common/on_actions/lcr_starbase.txt`. It leaves the global on-action and game-rule files intact.
 

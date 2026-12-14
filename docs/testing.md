@@ -1,5 +1,7 @@
 # Test record and regression plan
 
+> Historical notes on the retired fleet experiment. For the current starbase patch, see the [shared report](../legacy-crises-common/README.md).
+
 ## Observed in one campaign
 
 - Before patching, a protected portal remained in a foreign-controlled system. The Unbidden had three anchors, eight military fleets and zero constructors.
