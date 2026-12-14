@@ -1,8 +1,8 @@
 # Part I — Automatic starbase construction after conquest
 
-**Stellaris 4.6.2 (9281) · Experimental patch 0.1.0 · Windows**
+**Stellaris 4.6.2 (9281) · Experimental patch 0.1.1 · Windows**
 
-[Download the standalone BAT](./LegacyCrisisStarbases-0.1.0.bat) · [Installation and removal](#installation-and-removal) · [Test cases](#test-cases)
+[Download the standalone BAT](./LegacyCrisisStarbases-0.1.1.bat) · [Installation and removal](#installation-and-removal) · [Test cases](#test-cases)
 
 A crisis fleet destroys the last starbase in an uncolonized system. Five days later, the replacement event asks whether the crisis already owns a planet there. In an ordinary empty system the answer is no, so the event never builds the replacement.
 
@@ -161,26 +161,21 @@ The patch adds no constructors, reinforcements, purge modifiers or bombardment o
 
 ## Installation and removal
 
-**Use a clean 4.6.2 installation.** This is a separate experiment from Roxelana 0.3.2. Both edit `crisis_events_2.txt`. Do not stack them. If an earlier patch locks fleets, follow its release and uninstall instructions before switching. Test on a separate non-Ironman save. The game checksum changes.
+This standalone patch targets Stellaris 4.6.2 (9281) on Windows. It changes the game checksum. Keep a separate save. Other patches that edit the same events, including Roxelana 0.3.2, can conflict. Follow the earlier patch's removal instructions before switching. If upgrading from [0.1.0](https://github.com/Houten-Chen/stellaris-crisis-ai-restoration/blob/7cb365918397160adfe52c47e0d38eaccdca8e4c/legacy-crises-common/LegacyCrisisStarbases-0.1.0.bat), use that version's **2** option first.
 
-1. Close Stellaris. Download [LegacyCrisisStarbases-0.1.0.bat](./LegacyCrisisStarbases-0.1.0.bat) using **Download raw file**. Place it beside `stellaris.exe`.
-2. Run the BAT and choose **3** to check files. It uses Windows PowerShell and local SHA-256 checks. It refuses unrecognized content in the files it manages. It cannot detect every launcher mod.
-3. Choose **1** to install. Keep the BAT and the `LCR-010-*.bak` files in the installation folder. The installer never opens or backs up saves.
-4. To restore, close the game and choose **2** before updating Stellaris. This restores the original files and removes matching additions. It cannot reverse changes already recorded in a campaign. Keep a pre-patch save.
+1. Close Stellaris. Open [LegacyCrisisStarbases-0.1.1.bat](./LegacyCrisisStarbases-0.1.1.bat), choose **Download raw file** and place it beside `stellaris.exe`.
+2. Run the BAT and choose **1** to install. Keep the BAT and the `LCR-011-*.bak` and `.bak.added` files together in the game directory.
+3. To restore, close Stellaris and choose **2** before updating the game or applying other patches. This restores the files as they were at first install and removes files added by this patch. Changes made to those files after installation will be lost on restore. Saves are never edited.
 
-The installer edits `events/crisis_events_1.txt`, `events/crisis_events_2.txt` and `events/crisis_events_3.txt`. It adds `events/lcr_starbase.txt` and `common/on_actions/lcr_starbase.txt`. It does not replace the global on-action or game-rule files. The payload contains only the edits and new event logic.
+The installer locates the nine event definitions and the script blocks it edits. It accepts unrelated file changes without a whole-file fingerprint check. If it cannot identify a target uniquely, it reports the file and event before writing anything. A successful match does not guarantee compatibility with every mod.
 
-SHA-256 of the BAT
-
-```text
-b33fc524fd7ed07e34c059f7f0ac6abe19f807ff944af6667ca43c067bf67f24
-```
+The installer edits `events/crisis_events_1.txt`, `events/crisis_events_2.txt` and `events/crisis_events_3.txt`. It supplies `events/lcr_starbase.txt` and `common/on_actions/lcr_starbase.txt`. It leaves the global on-action and game-rule files intact.
 
 ## Test cases
 
-**Verified offline.** On copies of the target files, the installer passed check-only, installation, repeat installation, byte-for-byte restoration and repeat restoration. It refused modified crisis scripts, a conflicting new file and an edited installation during removal.
+**Installer results.** Installation, repeat installation and byte-for-byte restoration passed on vanilla files and on copies with unrelated comments, spacing changes and Windows line endings. Missing and duplicate event definitions and a missing retry block produced no file changes.
 
-**In-game status.** This exact standalone build has not been playtested. Earlier fleet and infestation experiments used different scripts. Their results do not establish that the new citadel callbacks or the shared event work in all campaigns.
+**In-game status.** This standalone release still needs in-game validation. The following cases describe expected behavior.
 
 | Scenario | Expected observation |
 | --- | --- |
@@ -191,4 +186,4 @@ b33fc524fd7ed07e34c059f7f0ac6abe19f807ff944af6667ca43c067bf67f24
 | Finish Prethoryn infestation | Require a real colony and the correct owner. Record a failed vanilla infestation separately from a failed construction check. |
 | Another empire rebuilds during the delay | Its new station survives. No duplicate station or anchor appears. |
 
-**Limits.** Existing saves can supply new events, but there is no map-wide repair of missed conquests. A planet that already lost its colony record needs a separate repair. A failed vanilla purge can still prevent a valid completion event. If a later Scourge module delays rebuilding the colony, it must call the shared check after successful reconstruction. The standalone patch makes no assumptions about unpublished test modules.
+**Limits.** Existing saves can supply new events, but there is no map-wide repair of missed conquests. A planet that already lost its colony record needs a separate repair. A failed vanilla purge can still prevent a valid completion event. If a later Scourge module delays rebuilding the colony, it must call the shared check after successful reconstruction.

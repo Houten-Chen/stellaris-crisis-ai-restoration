@@ -4,7 +4,7 @@ Roxelana investigates failures in endgame crisis expansion, reinforcement and fl
 
 ## Shared starbase construction
 
-[Read the English report and download Legacy Crisis Starbases 0.1.0](legacy-crises-common/README.md). This experimental standalone patch covers the Scourge, the Contingency and all three extradimensional factions. It runs independently of fleet orders. **Use a clean installation. Do not combine it with Roxelana 0.3.2.**
+[Read the English report and download Legacy Crisis Starbases 0.1.1](legacy-crises-common/README.md). This experimental standalone patch covers the Scourge, the Contingency and all three extradimensional factions. It runs independently of fleet orders. Use it separately from Roxelana 0.3.2.
 
 ## Roxelana 0.3.2 — fleet and portal patch
 
@@ -32,6 +32,6 @@ Installer SHA-256: `cf7489834943b142574642d916c0baf1cdd41006e50112f89f24b0b68348
 - [Roadmap](docs/roadmap.md)
 - [Change history](CHANGELOG.md)
 
-The BAT is self-contained. Its PowerShell section reads an embedded JSON payload, checks the source hash, applies edits and verifies the resulting files. No game assets or saves are required to inspect the patch.
+The two BAT files have separate installation instructions. The shared starbase patch locates the event blocks it changes. The older Roxelana 0.3.2 fleet patch still requires its original source hash.
 
 For background, see [Aggressive Crisis Engine](https://github.com/Stellaris-Unification-Project/Aggressive_Crisis_Engine/tree/ebf092e). Its fleet event logic informed the investigation. Roxelana keeps the vanilla strategic AI enabled.
