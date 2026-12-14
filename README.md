@@ -4,9 +4,9 @@ This unofficial project investigates how the Prethoryn Scourge, the Contingency 
 
 ## Part I — Shared starbase construction
 
-[Read the report](legacy-crises-common/README.md) · [Download Legacy Crisis Starbases 0.1.1](legacy-crises-common/LegacyCrisisStarbases-0.1.1.bat) · [Installer checks](legacy-crises-common/README.md#installer-checks)
+[Read the report](legacy-crises-common/README.md) · [Download Legacy Crisis Starbases 0.1.2](legacy-crises-common/LegacyCrisisStarbases-0.1.2.bat) · [Installer checks](legacy-crises-common/README.md#installer-checks)
 
-The current experimental patch targets **Stellaris 4.6.2 (9281) on Windows**. It changes when a crisis can build a station after conquest. Fleet orders, bombardment stances and portal reinforcements remain under vanilla control. Fleet AI changes are planned for a separate part of the project.
+The current experimental patch targets **Stellaris 4.6.2 (9281) on Windows**. It changes when a crisis can build a station after conquest. In systems with fully converted Scourge or Contingency colonies, the patch can replace **any tier of foreign main station** once hostile mobile fleets and other blockers clear. It checks at conversion and monthly thereafter. Fleet orders, bombardment stances and portal reinforcements remain under vanilla control. Fleet AI changes are planned for a separate part of the project.
 
 Read the [installation and removal instructions](legacy-crises-common/README.md#installation-and-removal) before applying the patch. It edits game files and changes the checksum. Keep a separate save.
 

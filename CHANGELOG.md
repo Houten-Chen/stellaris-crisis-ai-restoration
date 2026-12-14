@@ -1,5 +1,9 @@
 # Changelog
 
+## Legacy Crisis Starbases 0.1.2
+
+Check completed Prethoryn and Contingency colonies immediately and on the monthly pulse. If no hostile mobile fleet or other blocker remains, build a missing station or replace a foreign main station of any tier, including third-party stations. Keep friendly stations. Leave vanilla outpost recovery and extradimensional bombardment unchanged. Support direct upgrades from 0.1.1.
+
 ## Legacy Crisis Starbases 0.1.1
 
 The shared construction patch is now the only installer distributed on the main branch. It locates the required event blocks before editing. See [Installer checks](legacy-crises-common/README.md#installer-checks).
