@@ -10,6 +10,12 @@ The current experimental patch targets **Stellaris 4.6.2 (9281) on Windows**. It
 
 Read the [installation and removal instructions](legacy-crises-common/README.md#installation-and-removal) before applying the patch. It edits game files and changes the checksum. Keep a separate save.
 
+## Part II — The Prethoryn Scourge
+
+[Read the investigation](prethoryn-scourge/README.md) · [Download Prethoryn Colonies 0.1.0](prethoryn-scourge/PrethorynColonies-0.1.0.bat) · [Installation order](prethoryn-scourge/README.md#installation-and-removal)
+
+Module 1 repairs colony loss during purges, including the case where the final population group disappears before the purge callback. It preserves vanilla reinforcement schedules. Use it alone or install Part I first. Restore in reverse order.
+
 ## Project notes
 
 - [Roadmap](docs/roadmap.md)

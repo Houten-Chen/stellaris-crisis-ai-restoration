@@ -1,5 +1,9 @@
 # Changelog
 
+## Prethoryn Colonies 0.1.0
+
+Save the invading controller before infestation and defer colony ownership until three days after the class change. Recover direct-to-zero losses only when colony destruction and a purge coincide on the same planet. Run the installed construction logic after a valid takeover. See [Part II](prethoryn-scourge/README.md) for experiments, limitations and installation order.
+
 ## Legacy Crisis Starbases 0.1.2
 
 Check completed Prethoryn and Contingency colonies immediately and on the monthly pulse. If no hostile mobile fleet or other blocker remains, build a missing station or replace a foreign main station of any tier, including third-party stations. Keep friendly stations. Leave vanilla outpost recovery and extradimensional bombardment unchanged. Support direct upgrades from 0.1.1.
