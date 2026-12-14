@@ -4,6 +4,8 @@
 
 [Download the standalone BAT](./LegacyCrisisStarbases-0.1.2.bat) · [Installation and removal](#installation-and-removal) · [Test cases](#test-cases)
 
+**Standalone scope.** Legacy Crisis Starbases installs directly on vanilla Stellaris. It fixes only the construction issues described in Part I. It does not repair Scourge colony conversion or change reinforcement schedules or fleet orders. No other BAT is required. See the [project-wide patch policy](../README.md#standalone-patch-policy).
+
 A crisis fleet destroys the last starbase in an uncolonized system. Five days later, the replacement event asks whether the crisis already owns a planet there. In an ordinary empty system the answer is no, so the event never builds the replacement.
 
 This report covers that shared failure in the Prethoryn Scourge, the Contingency, and all three extradimensional factions (Unbidden, Aberrant and Vehement). It also covers the second opportunity to build, when the last foreign colony falls. Fleet orders, engineering ships, reinforcements and crisis-specific colony conversion are outside this patch.
@@ -182,6 +184,8 @@ The patch retains the three station sizes, local system effects and orbital-stat
 The patch adds no constructors, reinforcements, purge modifiers or bombardment orders. It does not change the criteria for a Dimensional Anchor.
 
 ## Installation and removal
+
+For this fix alone, install only the BAT below. If you also want [Prethoryn Colonies](../prethoryn-scourge/README.md), install it **after** this patch and restore it **before** this patch. Both edit `crisis.202`.
 
 This standalone patch targets Stellaris 4.6.2 (9281) on Windows. It changes the game checksum. Keep a separate save. Other patches that edit the same events can conflict. You can install 0.1.2 directly over 0.1.1. Keep the previous BAT and its backups. Restoring 0.1.2 returns you to 0.1.1 in that case. Restore 0.1.1 next to return to the original files. If upgrading from [0.1.0](https://github.com/Houten-Chen/stellaris-crisis-ai-restoration/blob/7cb365918397160adfe52c47e0d38eaccdca8e4c/legacy-crises-common/LegacyCrisisStarbases-0.1.0.bat), use that version's **2** option first.
 

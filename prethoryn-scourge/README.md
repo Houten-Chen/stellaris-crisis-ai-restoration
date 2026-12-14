@@ -4,7 +4,7 @@
 
 [Download Prethoryn Colonies](./PrethorynColonies-0.1.0.bat) · [Installation and removal](#installation-and-removal) · [Experimental evidence](#2-where-the-purge-path-fails)
 
-This standalone BAT repairs purge conversions. It works with vanilla starbase construction or with [Legacy Crisis Starbases](../legacy-crises-common/README.md). It leaves reinforcement schedules and fleet orders unchanged.
+**Standalone scope.** Prethoryn Colonies installs directly on vanilla Stellaris and fixes only the purge conversion defects in Module 1. No other BAT is required. It runs the existing construction check after the colony is valid and keeps the installed construction rules. It includes neither Part I's starbase fixes nor any reinforcement or fleet AI changes. See the [project-wide patch policy](../README.md#standalone-patch-policy).
 
 A Prethoryn army can win an invasion, purge the last inhabitants and leave behind a planet labelled *Infested World* that has no colony to open or bombard. The distinction matters for the rest of the invasion. The Scourge needs an owned planet to qualify for regular fleet reinforcements, even though the fleets themselves appear at starbases.
 
@@ -199,7 +199,7 @@ Module 1 preserves the original timing, thresholds and force sizes. The relevant
 ### Installation and removal
 
 1. Close Stellaris and keep a separate save. This Windows BAT edits game scripts and changes the checksum. It does not edit save files.
-2. To use both patches, install **Legacy Crisis Starbases 0.1.2 first**. Skip that step for standalone use. Both installers edit `events/crisis_events_1.txt`.
+2. For Module 1 alone, use only the BAT below. **Optional combined use.** If you also want Part I, install Legacy Crisis Starbases 0.1.2 before Prethoryn Colonies. Both installers edit `crisis.202` in `events/crisis_events_1.txt`.
 3. Open [PrethorynColonies-0.1.0.bat](./PrethorynColonies-0.1.0.bat), choose **Download raw file**, place it beside `stellaris.exe` and select **1**. Keep the BAT and its `PSC-010-*.bak` and `.bak.added` files.
 4. To uninstall, close the game and select **2**. Restore patches in reverse installation order. Before changing or removing Part I, restore this patch first. Restoring overwrites later edits to the same files.
 

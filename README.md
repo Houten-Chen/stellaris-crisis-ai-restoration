@@ -2,6 +2,19 @@
 
 This unofficial project investigates how the Prethoryn Scourge, the Contingency and the three extradimensional factions expand in Stellaris. It is unaffiliated with Paradox Interactive.
 
+## Standalone patch policy
+
+**Every BAT published in a chapter or module is a standalone patch.** Each applies directly to the supported vanilla game and fixes only the bugs described in its own section. No earlier chapter, installer or test build is required. Chapter numbers indicate reading order only. This policy also applies to future chapters.
+
+| If you want to fix… | Install only | What stays unchanged |
+| --- | --- | --- |
+| Automatic starbase construction after conquest | [Legacy Crisis Starbases](legacy-crises-common/README.md) | Scourge colony conversion, reinforcement schedules and fleet orders |
+| Scourge colony loss during purges | [Prethoryn Colonies](prethoryn-scourge/README.md) | Vanilla starbase eligibility rules, reinforcement schedules and fleet orders |
+
+**Optional combined use.** Both current BATs edit `crisis.202`. If you want both fixes, install Legacy Crisis Starbases first and Prethoryn Colonies second. Restore in reverse order. This order matters only when using both. See the [installation instructions](prethoryn-scourge/README.md#installation-and-removal).
+
+Any future integrated installer will be published separately at the end of the project. No integrated installer is included here.
+
 ## Part I — Shared starbase construction
 
 [Read the report](legacy-crises-common/README.md) · [Download Legacy Crisis Starbases 0.1.2](legacy-crises-common/LegacyCrisisStarbases-0.1.2.bat) · [Installer checks](legacy-crises-common/README.md#installer-checks)
@@ -14,7 +27,7 @@ Read the [installation and removal instructions](legacy-crises-common/README.md#
 
 [Read the investigation](prethoryn-scourge/README.md) · [Download Prethoryn Colonies 0.1.0](prethoryn-scourge/PrethorynColonies-0.1.0.bat) · [Installation order](prethoryn-scourge/README.md#installation-and-removal)
 
-Module 1 repairs colony loss during purges, including the case where the final population group disappears before the purge callback. It preserves vanilla reinforcement schedules. Use it alone or install Part I first. Restore in reverse order.
+Module 1 repairs colony loss during purges, including the case where the final population group disappears before the purge callback. It preserves vanilla reinforcement schedules. Part I is optional.
 
 ## Project notes
 
