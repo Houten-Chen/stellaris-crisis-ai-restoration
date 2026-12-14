@@ -1,14 +1,20 @@
 # Roxelana | Stellaris Crisis AI Restoration
 
-Roxelana investigates failures in endgame crisis expansion, reinforcement and fleet orders. The current Windows patch targets **Stellaris 4.6.2 (9281)**. It changes the game checksum and edits files in the installation directory. It is an unofficial project, unaffiliated with Paradox Interactive.
+Roxelana investigates failures in endgame crisis expansion, reinforcement and fleet orders. The Windows patches target **Stellaris 4.6.2 (9281)**. Each changes the game checksum and edits files in the installation directory. It is an unofficial project, unaffiliated with Paradox Interactive.
+
+## Shared starbase construction
+
+[Read the English report and download Legacy Crisis Starbases 0.1.0](legacy-crises-common/README.md). This experimental standalone patch covers the Scourge, the Contingency and all three extradimensional factions. It runs independently of fleet orders. **Use a clean installation. Do not combine it with Roxelana 0.3.2.**
+
+## Roxelana 0.3.2 — fleet and portal patch
 
 | Crisis | Status |
 | --- | --- |
 | Unbidden | v0.3.2 tested in one ongoing campaign. The player reported sustained bombardment after the order lock change. |
 | Aberrant and Vehement | Shared logic with separate portal flags and fleet effects. Independent playtests pending. |
-| Prethoryn Scourge and Contingency | Investigation only. No patch included for either. |
+| Prethoryn Scourge and Contingency | The fleet and portal patch does not modify either crisis. |
 
-## Install or upgrade from v0.3.1
+### Install Roxelana 0.3.2 or upgrade from v0.3.1
 
 1. Close Stellaris. Back up your saves separately. The installer backs up only the original crisis event file.
 2. Copy [RoxelanaFix-0.3.2.bat](RoxelanaFix-0.3.2.bat) beside `stellaris.exe`. Run it and select **3** to check compatibility.
