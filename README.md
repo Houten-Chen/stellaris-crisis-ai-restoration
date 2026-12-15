@@ -30,9 +30,9 @@ Read the [installation and removal instructions](legacy-crises-common/README.md#
 
 Module 1 repairs colony loss during purges, including the case where the final population group disappears before the purge callback. It preserves vanilla reinforcement schedules. Part I is optional.
 
-[Download Prethoryn Fleet Hold 0.1.1](prethoryn-scourge/PrethorynFleetHold-0.1.1.bat) · [Module 2 report](prethoryn-scourge/README.md#module-2--ai-fixes-and-optimization) · [Release locks before removal](prethoryn-scourge/README.md#install-or-remove-fleet-hold)
+[Download Prethoryn Fleet Hold 0.1.2](prethoryn-scourge/PrethorynFleetHold-0.1.2.bat) · [Module 2 report](prethoryn-scourge/README.md#module-2--ai-fixes-and-optimization) · [Release locks before removal](prethoryn-scourge/README.md#install-or-remove-fleet-hold)
 
-Module 2 is a standalone, **experimental AI change without in-game validation**. Fleets prioritize the weakest eligible garrison above 200. When none remain above 200, they wait if a transport is within three jumps and continue bombarding otherwise. Ground combat takes priority and pauses bombardment.
+Module 2 is a standalone, **experimental AI change without in-game validation**. With transports within three jumps, fleets prioritize the weakest garrison above 200 and wait when none exceed 200. Without nearby transports, they finish one colony at a time regardless of garrison strength. Ground combat takes priority and pauses bombardment.
 
 ## Project notes
 

@@ -9,7 +9,7 @@ exit /b %rc%
 # PSH-BEGIN
 $root=[IO.Path]::GetDirectoryName($env:PSH_FILE)
 $mode=$env:PSH_MODE
-Write-Host 'Prethoryn Fleet Hold 0.1.1 | Experimental standalone patch for 4.6.2 | Changes checksum'
+Write-Host 'Prethoryn Fleet Hold 0.1.2 | Experimental standalone patch for 4.6.2 | Changes checksum'
 Write-Host 'Close Stellaris before changing scripts. Keep a separate save.'
 Write-Host '1 Install   4 Release fleet locks   2 Restore files   Enter Quit'
 Write-Host 'Before restore: run 4, load each affected save, advance 35 days, save and exit.'
@@ -84,7 +84,7 @@ fleet_event = {
  immediate = { fleet_event = { id = pshold.2 } }
 }
 
-# Only this event owns the recurring timer. Select a fresh target before changing orders.
+# Only this event owns the recurring timer. Resolve the current target before changing orders.
 fleet_event = {
  id = pshold.2
  hide_window = yes
@@ -103,31 +103,60 @@ fleet_event = {
      fleet_event = { id = pshold.6 }
     }
     else_if = {
-     limit = { solar_system = { any_system_planet = { pshold_strong = yes } } }
-     solar_system = {
-      ordered_system_planet = {
-       limit = { pshold_strong = yes }
-       order_by = trigger:planet_garrison_strength
-       inverse = yes
-       position = 0
-       save_event_target_as = pshold_target
-      }
-     }
-     fleet_event = { id = pshold.7 }
-    }
-    else_if = {
      limit = { pshold_near = yes }
-     fleet_event = { id = pshold.6 }
+     if = {
+      limit = { solar_system = { any_system_planet = { pshold_strong = yes } } }
+      solar_system = {
+       ordered_system_planet = {
+        limit = { pshold_strong = yes }
+        order_by = trigger:planet_garrison_strength
+        inverse = yes
+        position = 0
+        save_event_target_as = pshold_target
+       }
+      }
+      if = {
+       limit = { has_fleet_flag = pshold_sieging NOT = { has_fleet_flag = pshold_waiting } }
+       event_target:pshold_target = {
+        set_variable = { which = pshold_low value = trigger:planet_garrison_strength }
+        solar_system = {
+         every_system_planet = {
+          limit = { has_planet_flag = pshold_pin@root pshold_colony = yes }
+          set_variable = { which = pshold_compare value = prevprev.pshold_low }
+          if = {
+           limit = { check_variable = { which = pshold_compare value = trigger:planet_garrison_strength } }
+           save_event_target_as = pshold_target
+          }
+          clear_variable = pshold_compare
+         }
+        }
+        clear_variable = pshold_low
+       }
+      }
+      fleet_event = { id = pshold.7 }
+     }
+     else = { fleet_event = { id = pshold.6 } }
     }
     else = {
-     # No transport and no garrison above the cutoff. Finish the weakest colony.
-     solar_system = {
-      ordered_system_planet = {
-       limit = { pshold_colony = yes }
-       order_by = trigger:planet_garrison_strength
-       inverse = yes
-       position = 0
-       save_event_target_as = pshold_target
+     # Unsupported siege. Retain the destination even during a slow approach.
+     if = {
+      limit = {
+       has_fleet_flag = pshold_sieging
+       solar_system = { any_system_planet = { pshold_colony = yes has_planet_flag = pshold_pin@root } }
+      }
+      solar_system = {
+       every_system_planet = {
+        limit = { pshold_colony = yes has_planet_flag = pshold_pin@root }
+        save_event_target_as = pshold_target
+       }
+      }
+     }
+     else = {
+      solar_system = {
+       random_system_planet = {
+        limit = { pshold_colony = yes }
+        save_event_target_as = pshold_target
+       }
       }
      }
      fleet_event = { id = pshold.7 }
@@ -226,24 +255,6 @@ fleet_event = {
     }
    }
    if = {
-    limit = { has_fleet_flag = pshold_sieging NOT = { has_fleet_flag = pshold_waiting } }
-    event_target:pshold_target = {
-     set_variable = { which = pshold_low value = trigger:planet_garrison_strength }
-     solar_system = {
-      every_system_planet = {
-       limit = { has_planet_flag = pshold_pin@root pshold_colony = yes }
-       set_variable = { which = pshold_compare value = prevprev.pshold_low }
-       if = {
-        limit = { check_variable = { which = pshold_compare value = trigger:planet_garrison_strength } }
-        save_event_target_as = pshold_target
-       }
-       clear_variable = pshold_compare
-      }
-     }
-     clear_variable = pshold_low
-    }
-   }
-   if = {
     limit = {
      has_fleet_flag = pshold_active
      has_fleet_flag = pshold_sieging
@@ -285,7 +296,11 @@ fleet_event = {
  immediate = {
   set_fleet_stance = passive
   set_fleet_flag = pshold_active
-  set_timed_fleet_flag = { flag = pshold_course days = 45 }
+  if = {
+   limit = { has_fleet_flag = pshold_sieging }
+   set_fleet_flag = pshold_course
+  }
+  else = { set_timed_fleet_flag = { flag = pshold_course days = 45 } }
   set_event_locked = yes
  }
 }
@@ -344,7 +359,7 @@ foreach($rel in $files.Keys){
  }
 }
 switch($mode){
- '1'{Write-Host 'Installed. Transport range: 0-3 jumps. Garrison cutoff: 200. Keep this BAT and PSH-010 backups.'}
+ '1'{Write-Host 'Installed. Transport range: 0-3 jumps. Supported siege cutoff: 200. Keep this BAT and PSH-010 backups.'}
  '4'{Write-Host 'Locks disabled. Load each affected save, advance 35 days, save, exit, then run 2.'}
  '2'{Write-Host 'Restore complete.'}
 }

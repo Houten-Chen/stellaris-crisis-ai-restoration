@@ -1,5 +1,9 @@
 # Changelog
 
+## Prethoryn Fleet Hold 0.1.2
+
+Apply the 200 cutoff and garrison ranking only with transport support within three jumps. Otherwise keep the same eligible colony through travel and bombardment until it falls. Preserve the pause for ongoing ground battles. Experimental, without in-game validation.
+
 ## Prethoryn Fleet Hold 0.1.1
 
 Reassess every three days and prioritize the lowest garrison strength strictly above 200. Keep the current target on ties. When all targets reach 200 or less, wait for nearby transports or continue local bombardment if none are close. Waiting, retargeting and release now share one lock and cleanup routine. Upgrade directly from 0.1.0 using the existing backups. Experimental, without in-game validation.
