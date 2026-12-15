@@ -1,5 +1,9 @@
 # Changelog
 
+## Contingency Fleet Hold 0.1.0
+
+Add [Part III](contingency/README.md) as one standalone patch. Hold fleet orders through bombardment and remove the country-wide army-count delay in `crisis.2052`. Preserve Ghost Signal intervals, bombardment retries and engine-controlled landings. Experimental, without in-game validation.
+
 ## Prethoryn Fleet Hold 0.1.2
 
 Apply the 200 cutoff and garrison ranking only with transport support within three jumps. Otherwise keep the same eligible colony through travel and bombardment until it falls. Preserve the pause for ongoing ground battles. Experimental, without in-game validation.

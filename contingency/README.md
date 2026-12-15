@@ -1,0 +1,82 @@
+# Part III — The Contingency
+
+**Contingency Fleet Hold 0.1.0** · Standalone Windows patch for Stellaris 4.6.2 (9281) · Experimental · Changes the checksum
+
+[Download the BAT](./ContingencyFleetHold-0.1.0.bat) · [Installation and removal](#installation-and-removal)
+
+This chapter covers one change to the Contingency's campaign against inhabited systems. Military fleets stay until hostile colonies fall or come under friendly control. Surviving Sterilization Hubs keep scheduling transport reinforcements regardless of the number of robotic assault armies already in service. The patch works on its own.
+
+## 1. How vanilla conquest works
+
+The Contingency has two ways to clear a colony. In `common/scripted_effects/00_scripted_effects.txt`, `create_ai_fleet` assigns Armageddon bombardment. The stance in `common/bombardment_stances/00_bombardment_stances.txt` permits bombardment after the defenders die, during a ground battle and down to the last inhabitants.
+
+A successful landing gives the Contingency another outcome. In `events/crisis_events_3.txt`, `crisis.2041` transfers control to the attacker. During the subsequent purge, `crisis.2044` checks for at most 100 remaining non-Custodian pops. It transfers ownership, creates three Custodian pop groups, removes the remaining non-Custodians and adds six robotic defense armies. It also increments the assimilated-worlds counter and checks for starbase construction.
+
+These occupied worlds keep their original planet class. They serve as garrisoned territory. The four original Sterilization Hubs start the recurring reinforcement events. Ordinary conquered colonies never start those timers. The optional [shared starbase patch](../legacy-crises-common/README.md) adds monthly station recovery in eligible systems with fully converted colonies. This BAT leaves station rules alone.
+
+## 2. Why fleets and armies can miss each other
+
+Players have observed fleets passing through inhabited systems or returning repeatedly before bombardment finishes. When the fleet leaves, transports can lose the opportunity to land against weakened defenders. A count of armies across the galaxy says little about how many can reach that particular system.
+
+The country definition in `common/country_types/00_country_types.txt` assigns the Contingency to `machine_military_minister_module`. The transport creation scripts set the owner, army type and spawn location. They provide no destination or landing order. The engine's exact target selection and landing criteria remain opaque.
+
+The reinforcement script does expose a separate decision. Each hub starts with a transport fleet of 20 robotic assault armies. Before scheduling another wave, `crisis.2052` checks the country-wide count.
+
+```text
+count_owned_army = {
+    limit = { army_type = robotic_army }
+    count > 140
+}
+```
+
+At 140 armies the check passes through to the next condition. At 141 it postpones scheduling for 300 days. Previously scheduled waves can still arrive, so the total can exceed 140. The six defense armies on a converted colony use a different army type and do not count.
+
+Removing this delay is a balance choice. The vanilla threshold is explicit. There is no evidence that the developers intended it to compensate for interrupted bombardment.
+
+## 3. What the patch changes
+
+### Fleet orders
+
+On system entry and after combat, a mobile Contingency military fleet looks for colonies whose owner and controller are both hostile. Exile planets are excluded. A monthly sweep finds fleets already present in existing campaigns. Active fleets check conditions every three game days.
+
+| Situation | Fleet behavior |
+| --- | --- |
+| Eligible colony present | Keep the current target, prefer a colony already in orbit if available, otherwise choose a random eligible colony. |
+| Approaching or bombarding | Use passive stance and an event lock to prevent strategic reassignment. Keep the same destination on long approaches. |
+| Ground combat begins | Continue Armageddon bombardment. No transport-distance or garrison-strength check applies. |
+| Space combat or temporary disablement | Defer movement orders. Reassess the route when able to move. |
+| Colony destroyed or no longer hostile | Clear the old orders and select another eligible colony in the system. A successful Contingency landing ends targeting before the purge finishes. |
+| No eligible colony remains | Remove the lock, clear the route and restore aggressive stance. |
+
+The patch leaves army movement and landing decisions to the engine. Bombardment can destroy a colony before an invasion succeeds. Several fleets may select the same world. A silently dropped movement order can stall a fleet if the engine reports no interruption.
+
+### Army reinforcement schedule
+
+The installer removes only the army-count branch from `crisis.2052` and promotes the existing bombardment check to the first condition. Each surviving eligible hub uses the original intervals below. Each `crisis.2053` arrival creates **two transport fleets of 20 robotic assault armies each** and starts the next cycle.
+
+| Ghost Signal level | Delay per eligible hub in game days |
+| --- | ---: |
+| 5 | 700–900 |
+| 4 | 1,000–1,200 |
+| 3 | 1,300–1,500 |
+| 2 | 1,600–1,800 |
+
+A hub under bombardment at scheduling time checks again in 300 days. A wave already scheduled may still arrive during bombardment. Existing saves keep pending timers, including outstanding 300-day retries. Installation does not issue a catch-up wave or restart missing timers.
+
+**Trade-off.** If armies rarely land or suffer losses, transports can accumulate indefinitely and increase late-game simulation load. Fleet and constructor reinforcement schedules, damage, purge mechanics and all other crises remain unchanged.
+
+## Installation and removal
+
+1. Close Stellaris and keep a separate save. Use **Download raw file** on [ContingencyFleetHold-0.1.0.bat](./ContingencyFleetHold-0.1.0.bat). Put it beside `stellaris.exe` and choose **1**. Keep the BAT and all `CTGS-010-*` backup files.
+2. To remove the patch, close the game and choose **4** first. This disables fleet holds only. Load each affected campaign you plan to continue, advance at least 35 game days, save and exit. Removing the scripts while fleets are locked can leave them stuck.
+3. Choose **2** to restore the files. Armies already spawned remain in the save.
+
+**Installer checks.** The BAT looks for one matching reinforcement block in `crisis.2052`, accepting the original count gate followed by the bombardment check or the already uncapped form. It tolerates whitespace and comments. A missing or ambiguous block stops installation before any writes. There is no game-version or file-hash gate. The BAT also installs dedicated `ctgsiege.txt` files under `events`, `common/on_actions` and `common/scripted_triggers`. It does not edit save files.
+
+**Optional combined use.** Legacy Crisis Starbases and this patch both back up the entire `events/crisis_events_3.txt` file. Install the shared patch first and this one last. Remove this patch first, then restore the shared patch. Restoring an older backup overwrites later edits to that file. The Prethoryn patches are independent of this chapter.
+
+## Test coverage
+
+Installer tests checked standalone and repeat installation, a missing target block, formatting changes, release mode, restoration of pre-existing files and a combined install with Legacy Crisis Starbases 0.1.2. Reverse-order removal restored the original files byte for byte. Script simulations covered 4,096 four-step target sequences plus a prolonged approach, orbit retention, combat interruption, target loss and release.
+
+**No in-game validation yet.** The simulations do not reproduce engine pathfinding, actual landings or long-term transport accumulation. In a campaign, the most informative checks are whether a hub schedules a new wave above 140 armies and whether a fleet releases its lock after the last hostile colony changes control.

@@ -11,8 +11,9 @@ This unofficial project investigates how the Prethoryn Scourge, the Contingency 
 | Automatic starbase construction after conquest | [Legacy Crisis Starbases](legacy-crises-common/README.md) | Scourge colony conversion, reinforcement schedules and fleet orders |
 | Scourge colony loss during purges | [Prethoryn Colonies](prethoryn-scourge/README.md) | Vanilla starbase eligibility rules, reinforcement schedules and fleet orders |
 | Scourge military fleets leaving before a landing or bombarding while armies approach | [Prethoryn Fleet Hold](prethoryn-scourge/README.md#module-2--ai-fixes-and-optimization) | Transport orders, colony conversion, reinforcement schedules and starbase rules |
+| Contingency fleets leaving hostile colonies and hubs delaying army waves above 140 armies | [Contingency Fleet Hold](contingency/README.md) | Transport orders, bombardment damage, starbase rules and fleet reinforcement timers |
 
-**Optional combined use.** Fleet Hold uses separate files and can be installed independently in any order. Legacy Crisis Starbases and Prethoryn Colonies both edit `crisis.202`. If you want both fixes, install Legacy Crisis Starbases first and Prethoryn Colonies second. Restore in reverse order. This order matters only when using both. See the [installation instructions](prethoryn-scourge/README.md#installation-and-removal).
+**Optional combined use.** Prethoryn Fleet Hold uses separate files and can be installed independently in any order. Legacy Crisis Starbases and Prethoryn Colonies both edit `crisis.202`. If you want both fixes, install Legacy Crisis Starbases first and Prethoryn Colonies second. Restore in reverse order. Contingency Fleet Hold also shares a file with Legacy Crisis Starbases. Install the shared patch first and restore it last when combining patches. See the [installation instructions](prethoryn-scourge/README.md#installation-and-removal).
 
 Any future integrated installer will be published separately at the end of the project. No integrated installer is included here.
 
@@ -33,6 +34,12 @@ Module 1 repairs colony loss during purges, including the case where the final p
 [Download Prethoryn Fleet Hold 0.1.2](prethoryn-scourge/PrethorynFleetHold-0.1.2.bat) · [Module 2 report](prethoryn-scourge/README.md#module-2--ai-fixes-and-optimization) · [Release locks before removal](prethoryn-scourge/README.md#install-or-remove-fleet-hold)
 
 Module 2 is a standalone, **experimental AI change without in-game validation**. With transports within three jumps, fleets prioritize the weakest garrison above 200 and wait when none exceed 200. Without nearby transports, they finish one colony at a time regardless of garrison strength. Ground combat takes priority and pauses bombardment.
+
+## Part III — The Contingency
+
+[Read the report](contingency/README.md) · [Download Contingency Fleet Hold 0.1.0](contingency/ContingencyFleetHold-0.1.0.bat) · [Release locks before removal](contingency/README.md#installation-and-removal)
+
+This standalone experimental patch keeps military fleets on hostile colonies until destruction or takeover. Sterilization Hubs retain their normal army schedules above 140 robotic assault armies. Idle transports can accumulate. No in-game validation yet.
 
 ## Project notes
 
