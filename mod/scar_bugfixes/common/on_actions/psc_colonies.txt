@@ -1,0 +1,2 @@
+on_colony_destroyed = { events = { pscolony.1 } }
+on_pop_purged = { events = { pscolony.2 } }

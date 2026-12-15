@@ -1,0 +1,22 @@
+
+rox_locate_gate = {
+    if = {
+        limit = { any_controlled_ship = { is_ship_size = dimensional_portal_ed } }
+        random_controlled_ship = {
+            limit = { is_ship_size = dimensional_portal_ed }
+            save_event_target_as = dimensional_portal
+        }
+    }
+    else = {
+        random_country = {
+            limit = {
+                is_country_type = portal_holder
+                any_controlled_ship = { rox_gate_ship = { FACTION = $FACTION$ } }
+            }
+            random_controlled_ship = {
+                limit = { rox_gate_ship = { FACTION = $FACTION$ } }
+                save_event_target_as = dimensional_portal
+            }
+        }
+    }
+}

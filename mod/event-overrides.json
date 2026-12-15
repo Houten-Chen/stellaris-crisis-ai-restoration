@@ -1,0 +1,70 @@
+{
+  "crisis.202": {
+    "vanilla_file": "events/crisis_events_1.txt",
+    "package": "scar_bugfixes"
+  },
+  "crisis.265": {
+    "vanilla_file": "events/crisis_events_1.txt",
+    "package": "scar_bugfixes"
+  },
+  "crisis.266": {
+    "vanilla_file": "events/crisis_events_1.txt",
+    "package": "scar_bugfixes"
+  },
+  "crisis.1000": {
+    "vanilla_file": "events/crisis_events_2.txt",
+    "package": "scar_bugfixes"
+  },
+  "crisis.1011": {
+    "vanilla_file": "events/crisis_events_2.txt",
+    "package": "scar_bugfixes"
+  },
+  "crisis.1100": {
+    "vanilla_file": "events/crisis_events_2.txt",
+    "package": "scar_bugfixes"
+  },
+  "crisis.1200": {
+    "vanilla_file": "events/crisis_events_2.txt",
+    "package": "scar_bugfixes"
+  },
+  "crisis.1260": {
+    "vanilla_file": "events/crisis_events_2.txt",
+    "package": "scar_bugfixes"
+  },
+  "crisis.1265": {
+    "vanilla_file": "events/crisis_events_2.txt",
+    "package": "scar_bugfixes"
+  },
+  "crisis.1266": {
+    "vanilla_file": "events/crisis_events_2.txt",
+    "package": "scar_bugfixes"
+  },
+  "crisis.1267": {
+    "vanilla_file": "events/crisis_events_2.txt",
+    "package": "scar_bugfixes"
+  },
+  "crisis.1320": {
+    "vanilla_file": "events/crisis_events_2.txt",
+    "package": "scar_bugfixes"
+  },
+  "crisis.1321": {
+    "vanilla_file": "events/crisis_events_2.txt",
+    "package": "scar_bugfixes"
+  },
+  "crisis.2044": {
+    "vanilla_file": "events/crisis_events_3.txt",
+    "package": "scar_bugfixes"
+  },
+  "crisis.2052": {
+    "vanilla_file": "events/crisis_events_3.txt",
+    "package": "scar_ai"
+  },
+  "crisis.2610": {
+    "vanilla_file": "events/crisis_events_3.txt",
+    "package": "scar_bugfixes"
+  },
+  "crisis.2611": {
+    "vanilla_file": "events/crisis_events_3.txt",
+    "package": "scar_bugfixes"
+  }
+}

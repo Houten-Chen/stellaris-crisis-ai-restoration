@@ -1,0 +1,114 @@
+namespace = pscolony
+
+# The outgoing owner and occupying controller still exist at this point.
+carrier_event = {
+ id = pscolony.1
+ hide_window = yes
+ is_triggered_only = yes
+ trigger = {
+  pop_amount = 0
+  exists = controller
+  controller = { is_country_type = swarm }
+  exists = owner
+  owner = { NOT = { is_country_type = swarm } }
+  is_artificial = no
+  NOR = {
+   is_planet_class = pc_infested
+   has_planet_flag = psc_pending
+   has_planet_flag = psc_converting
+  }
+ }
+ immediate = {
+  controller = { save_event_target_as = psc_invader }
+  set_timed_planet_flag = { flag = psc_pending days = 3 }
+  carrier_event = { id = pscolony.3 days = 1 }
+ }
+}
+
+# A colony loss by itself never authorizes conversion.
+carrier_event = {
+ id = pscolony.2
+ hide_window = yes
+ is_triggered_only = yes
+ trigger = {
+  has_planet_flag = psc_pending
+  pop_amount = 0
+ }
+ immediate = {
+  set_timed_planet_flag = { flag = psc_purged days = 3 }
+ }
+}
+
+carrier_event = {
+ id = pscolony.3
+ hide_window = yes
+ is_triggered_only = yes
+ immediate = {
+  if = {
+   limit = {
+    has_planet_flag = psc_pending
+    has_planet_flag = psc_purged
+    exists = event_target:psc_invader
+    event_target:psc_invader = { is_country_type = swarm }
+    pop_amount = 0
+    is_colony = no
+    is_under_colonization = no
+    is_artificial = no
+    colonizable_planet = yes
+    NOR = {
+     exists = owner
+     exists = controller
+     is_planet_class = pc_infested
+     has_planet_flag = psc_converting
+    }
+   }
+   event_target:psc_invader = { save_event_target_as = swarm }
+   change_pc = pc_infested
+   set_timed_planet_flag = { flag = psc_converting days = 6 }
+   carrier_event = { id = pscolony.4 days = 3 }
+  }
+  remove_planet_flag = psc_pending
+  remove_planet_flag = psc_purged
+ }
+}
+
+# Both paths finish here after the original colony has been cleared.
+carrier_event = {
+ id = pscolony.4
+ hide_window = yes
+ is_triggered_only = yes
+ trigger = {
+  has_planet_flag = psc_converting
+  is_planet_class = pc_infested
+  is_under_colonization = no
+  exists = event_target:swarm
+  event_target:swarm = { is_country_type = swarm }
+  OR = { NOT = { exists = owner } owner = { is_same_value = event_target:swarm } }
+  OR = { NOT = { exists = controller } controller = { is_same_value = event_target:swarm } }
+ }
+ immediate = {
+  remove_planet_flag = psc_converting
+  if = {
+   limit = { NOT = { exists = owner } }
+   set_owner = event_target:swarm
+  }
+  if = {
+   limit = {
+    is_colony = yes
+    exists = owner
+    owner = { is_same_value = event_target:swarm }
+   }
+   carrier_event = { id = crisis.215 }
+   if = {
+            limit = {
+                is_planet_class = pc_infested
+                is_colony = yes
+                exists = owner
+                owner = { is_country_type = swarm }
+            }
+            solar_system = { save_event_target_as = starbase_system }
+            owner = { country_event = { id = lcrbase.5 } }
+        }
+  }
+ }
+}

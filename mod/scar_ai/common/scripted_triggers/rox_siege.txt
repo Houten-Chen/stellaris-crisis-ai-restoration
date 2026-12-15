@@ -1,0 +1,73 @@
+rox_invader = {
+    OR = {
+        is_country_type = extradimensional
+        is_country_type = extradimensional_2
+        is_country_type = extradimensional_3
+    }
+}
+# Planet scope, ROOT is always the candidate fleet in roxsiege.3.
+rox_colony = {
+    is_colony = yes
+    exists = owner
+    exists = controller
+    owner = { is_hostile = root.owner }
+    controller = { is_hostile = root.owner }
+    NOT = { has_planet_flag = exile_planet }
+}
+
+rox_safe = {
+    NOT = {
+        any_fleet_in_system = {
+            exists = owner
+            is_cloaked = no
+            owner = { is_hostile = $FACTION$ }
+        }
+    }
+}
+rox_vacant = {
+    NOR = {
+        exists = starbase
+        any_starbase_in_system = { is_space_citadel = yes }
+        any_ship_in_system = { is_space_citadel_ship_size = yes }
+        exists = space_owner
+        any_system_planet = { is_colony = yes }
+        any_system_planet = { is_under_colonization = yes }
+        has_star_flag = nomad_settling_in_progress
+    }
+}
+rox_site = {
+    rox_vacant = yes
+    rox_safe = { FACTION = root.owner }
+    any_neighbor_system = {
+        exists = starbase
+        any_starbase_in_system = { is_space_citadel = yes }
+        any_ship_in_system = { is_space_citadel_ship_size = yes }
+        exists = space_owner
+        space_owner = { is_same_value = root.owner }
+    }
+}
+
+rox_line_fleet = {
+    exists = owner
+    exists = controller
+    owner = { rox_invader = yes }
+    controller = { is_same_value = root.owner }
+    is_ship_class = shipclass_military
+    is_mobile = yes
+    exists = solar_system
+}
+rox_occupied_system = {
+    solar_system = { any_system_planet = { rox_colony = yes } }
+}
+
+rox_lock_enabled = { always = yes }
+rox_bombing_here = {
+    exists = solar_system
+    solar_system = {
+        any_system_planet = {
+            rox_colony = yes
+            has_orbital_bombardment = yes
+            any_fleet_in_orbit = { is_same_value = root }
+        }
+    }
+}

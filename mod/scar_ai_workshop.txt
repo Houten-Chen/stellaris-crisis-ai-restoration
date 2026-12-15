@@ -1,0 +1,8 @@
+Stellaris Crisis AI Restoration - AI Changes
+
+Keeps crisis fleets on local conquest tasks, assists idle extradimensional constructors and removes the Contingency army scheduling threshold. Works with or without the Bug Fixes mod.
+
+Experimental. Ported from tested installer outputs. Mod loading has not yet been tested in a live campaign. Changes checksum. Start from unmodified game scripts. Do not combine with the BAT installation.
+
+Source and reports
+https://github.com/Houten-Chen/stellaris-crisis-ai-restoration/tree/main/mod

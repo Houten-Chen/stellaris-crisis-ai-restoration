@@ -1,0 +1,48 @@
+# All checks below are evaluated from a military fleet event.
+pshold_enabled = { always = yes }
+pshold_line = {
+ exists = owner
+ exists = controller
+ owner = { is_country_type = swarm }
+ controller = { is_same_value = root.owner }
+ is_mobile = yes
+ is_ship_class = shipclass_military
+ exists = solar_system
+}
+pshold_colony = {
+ is_colony = yes
+ exists = owner
+ exists = controller
+ owner = {
+  NOR = { is_same_value = root.owner is_country_type = primitive }
+ }
+ controller = { NOT = { is_same_value = root.owner } }
+ NOT = { has_planet_flag = exile_planet }
+}
+pshold_local = {
+ solar_system = { any_system_planet = { pshold_colony = yes } }
+}
+pshold_strong = {
+ pshold_colony = yes
+ planet_garrison_strength > 200
+}
+pshold_near = {
+ owner = {
+  any_controlled_fleet = {
+   is_ship_class = shipclass_transport
+   is_mobile = yes
+   exists = solar_system
+   solar_system = {
+    OR = {
+     is_same_value = event_target:pshold_here
+     distance = {
+      source = event_target:pshold_here
+      use_bypasses = no
+      min_jumps = 1
+      max_jumps = 3
+     }
+    }
+   }
+  }
+ }
+}

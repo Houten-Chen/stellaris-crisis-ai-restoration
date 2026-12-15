@@ -1,0 +1,2 @@
+# Temporary charge delay, not a permanent fleet lock.
+rox_local_charge = { ship_windup_mult = 100 }

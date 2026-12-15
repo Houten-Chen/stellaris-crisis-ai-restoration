@@ -1,0 +1,4 @@
+name="Stellaris Crisis AI Restoration - AI Changes"
+version="0.1.0"
+supported_version="4.6.2"
+tags={ "Fixes" "Gameplay" }

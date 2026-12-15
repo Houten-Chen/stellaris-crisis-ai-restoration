@@ -1,5 +1,9 @@
 # Changelog
 
+## Workshop mod packages 0.1.0
+
+Add two independent [mod packages](mod/README.md): Bug Fixes (Parts I, II.1, IV.1) and AI Changes (Parts II.2, III, IV.2). Include launcher descriptors, separate ZIP downloads, upload description drafts and an event-override manifest. Preserve the established scripts without a new unlock edict or control switch. Selective vanilla event overrides and distinct filenames allow either package alone or both together. Static validation completed; in-game mod loading remains untested. Existing BAT releases are unchanged.
+
 ## Stellaris Crisis AI Restoration 0.1.0 — All-in-one installer
 
 Add [one offline installer](StellarisCrisisAIRestoration-0.1.0.bat) for all six standalone patches. It prepares the changes together, maintains one set of backups and releases all three fleet locks in a single operation. The [project index](README.md) lists individual downloads, reports, installation order and removal steps. Standalone installers are unchanged.

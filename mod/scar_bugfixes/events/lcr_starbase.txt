@@ -1,0 +1,239 @@
+namespace = lcrbase
+
+# Country scope. No fleet reference survives the handoff.
+country_event = {
+ id = lcrbase.1
+ hide_window = yes
+ is_triggered_only = yes
+ trigger = {
+  OR = {
+   is_country_type = swarm
+   is_country_type = ai_empire
+   is_country_type = extradimensional
+   is_country_type = extradimensional_2
+   is_country_type = extradimensional_3
+  }
+  exists = event_target:starbase_system
+  event_target:starbase_system = {
+   NOR = {
+    exists = starbase
+    # A pending destruction callback must respect the same rule in a colonized system.
+    AND = {
+     root = { OR = { is_country_type = swarm is_country_type = ai_empire } }
+     any_system_planet = { is_colony = yes exists = owner owner = { is_same_value = root } }
+     any_fleet_in_system = {
+      is_mobile = yes
+      exists = owner
+      owner = { is_hostile = root }
+     }
+    }
+    has_star_flag = lcr_main_clearing
+    has_star_flag = lcr_placing
+    has_star_flag = nomad_settling_in_progress
+    any_starbase_in_system = { is_space_citadel = yes }
+    any_ship_in_system = { is_space_citadel_ship_size = yes }
+    AND = { exists = space_owner space_owner = { NOT = { is_same_value = root } } }
+    any_system_planet = {
+     OR = {
+      is_under_colonization = yes
+      AND = { exists = owner owner = { NOT = { is_same_value = root } } }
+      AND = { is_colony = yes NOT = { exists = owner } }
+      AND = {
+       root = { is_country_type = swarm }
+       OR = {
+        AND = { is_planet_class = pc_infested OR = { is_colony = no NOT = { exists = owner } } }
+        AND = { is_colony = yes NOT = { is_planet_class = pc_infested } }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+ immediate = {
+  event_target:starbase_system = {
+   # Serialize duplicate notifications while the new station becomes visible.
+   set_timed_star_flag = { flag = lcr_placing days = 1 }
+   if = {
+    limit = { root = { is_country_type = swarm } }
+    create_starbase = { size = starbase_swarm owner = root }
+    if = {
+     limit = { NOT = { any_system_ambient_object = { has_ambient_object_flag = swarm_system_effect } } }
+     star = { create_ambient_object = { type = "swarm_1" location = this } }
+     last_created_ambient_object = {
+      set_ambient_object_flag = swarm_system_effect
+      set_location = { target = prev distance = 0 angle = random }
+     }
+    }
+   }
+   else_if = {
+    limit = { root = { is_country_type = ai_empire } }
+    create_starbase = { size = starbase_ai owner = root }
+    if = {
+     limit = { NOT = { any_system_ambient_object = { has_ambient_object_flag = contingency_system_effect } } }
+     star = { create_ambient_object = { type = "contingency_1" location = this } }
+     last_created_ambient_object = {
+      set_ambient_object_flag = contingency_system_effect
+      set_location = { target = prev distance = 0 angle = random }
+     }
+    }
+   }
+   else = {
+    create_starbase = { size = starbase_exd_0 owner = root }
+    root = { country_event = { id = lcrbase.4 days = 1 } }
+   }
+   if = {
+    limit = { has_star_flag = lcr_replace_orbitals }
+    every_system_planet = {
+     limit = { has_orbital_station = yes }
+     orbital_station = { dismantle = yes }
+    }
+    remove_star_flag = lcr_replace_orbitals
+   }
+  }
+ }
+}
+
+# Fallback for builds that report a citadel kill as a ship kill.
+country_event = {
+ id = lcrbase.3
+ hide_window = yes
+ is_triggered_only = yes
+ trigger = {
+  OR = {
+   is_country_type = swarm
+   is_country_type = ai_empire
+   is_country_type = extradimensional
+   is_country_type = extradimensional_2
+   is_country_type = extradimensional_3
+  }
+  exists = fromfromfrom
+  fromfromfrom = { is_space_citadel_ship_size = yes exists = solar_system }
+ }
+ immediate = {
+  fromfromfrom = { solar_system = { save_event_target_as = starbase_system } }
+  country_event = { id = lcrbase.1 days = 5 }
+ }
+}
+
+# Bind the vanilla anchor and visual events to the new station itself.
+country_event = {
+ id = lcrbase.4
+ hide_window = yes
+ is_triggered_only = yes
+ trigger = { exists = event_target:starbase_system }
+ immediate = {
+  event_target:starbase_system = {
+   random_ship_in_system = {
+    limit = { is_ship_size = starbase_exd_0 owner = { is_same_value = root } }
+    ship_event = { id = crisis.1300 }
+    ship_event = { id = crisis.1310 }
+   }
+  }
+ }
+}
+
+# Shared by completed conversions and the monthly check of existing colonies.
+country_event = {
+ id = lcrbase.5
+ hide_window = yes
+ is_triggered_only = yes
+ trigger = {
+  OR = { is_country_type = swarm is_country_type = ai_empire }
+  exists = event_target:starbase_system
+  event_target:starbase_system = {
+   any_system_planet = { is_colony = yes exists = owner owner = { is_same_value = root } }
+   OR = {
+    NOT = { exists = starbase }
+    AND = {
+     exists = starbase
+     starbase = {
+      exists = owner
+      owner = { NOT = { is_same_value = root } }
+     }
+    }
+   }
+   NOR = {
+    any_fleet_in_system = {
+     is_mobile = yes
+     exists = owner
+     owner = { is_hostile = root }
+    }
+    has_star_flag = lcr_main_clearing
+    has_star_flag = lcr_placing
+    has_star_flag = nomad_settling_in_progress
+    any_starbase_in_system = { is_space_citadel = yes }
+    any_ship_in_system = { is_space_citadel_ship_size = yes }
+    any_system_planet = {
+     OR = {
+      is_under_colonization = yes
+      AND = { exists = owner owner = { NOT = { is_same_value = root } } }
+      AND = { is_colony = yes NOT = { exists = owner } }
+      AND = {
+       root = { is_country_type = swarm }
+       OR = {
+        AND = { is_planet_class = pc_infested OR = { is_colony = no NOT = { exists = owner } } }
+        AND = { is_colony = yes NOT = { is_planet_class = pc_infested } }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+ immediate = {
+  event_target:starbase_system = {
+   if = {
+    limit = { exists = starbase }
+    starbase = { fleet = { destroy_fleet = this } }
+   }
+   # Serialize duplicate notifications while the new station becomes visible.
+   set_timed_star_flag = { flag = lcr_placing days = 1 }
+   if = {
+    limit = { root = { is_country_type = swarm } }
+    create_starbase = { size = starbase_swarm owner = root }
+    if = {
+     limit = { NOT = { any_system_ambient_object = { has_ambient_object_flag = swarm_system_effect } } }
+     star = { create_ambient_object = { type = "swarm_1" location = this } }
+     last_created_ambient_object = {
+      set_ambient_object_flag = swarm_system_effect
+      set_location = { target = prev distance = 0 angle = random }
+     }
+    }
+   }
+   else_if = {
+    limit = { root = { is_country_type = ai_empire } }
+    create_starbase = { size = starbase_ai owner = root }
+    if = {
+     limit = { NOT = { any_system_ambient_object = { has_ambient_object_flag = contingency_system_effect } } }
+     star = { create_ambient_object = { type = "contingency_1" location = this } }
+     last_created_ambient_object = {
+      set_ambient_object_flag = contingency_system_effect
+      set_location = { target = prev distance = 0 angle = random }
+     }
+    }
+   }
+  }
+ }
+}
+
+# Vanilla action.90 runs on the global monthly pulse. Only visit crisis colonies.
+event = {
+ id = lcrbase.6
+ hide_window = yes
+ is_triggered_only = yes
+ immediate = {
+  every_country = {
+   limit = { OR = { is_country_type = swarm is_country_type = ai_empire } }
+   every_owned_planet = {
+    limit = {
+     is_colony = yes
+     exists = solar_system
+     NOT = { AND = { exists = starbase starbase = { owner = { is_same_value = prevprev.owner } } } }
+    }
+    solar_system = { save_event_target_as = starbase_system }
+    owner = { country_event = { id = lcrbase.5 } }
+   }
+  }
+ }
+}

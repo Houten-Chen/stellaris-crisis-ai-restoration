@@ -1,0 +1,164 @@
+namespace = roxwave
+
+event = {
+    id = roxwave.1
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        every_country = {
+            limit = { rox_wave_invader = yes }
+            country_event = { id = roxwave.5 }
+        }
+    }
+}
+
+country_event = {
+    id = roxwave.5
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        rox_wave_invader = yes
+        rox_gate_alive = { FACTION = root }
+        NOT = { has_country_flag = rox_opening }
+    }
+    immediate = {
+        if = {
+            limit = {
+                NOT = { has_country_flag = rox_builder_delay }
+                count_controlled_ship = { limit = { is_ship_size = construction_ship_ed } count < 3 }
+            }
+            country_event = { id = crisis.1266 }
+        }
+        if = {
+            limit = {
+                NOR = { has_country_flag = rox_supply has_country_flag = rox_recover }
+                num_ships <= 2000
+            }
+            set_timed_country_flag = { flag = rox_recover days = 1760 }
+            # Delay table inserted from installed vanilla code.
+            if = {
+			limit = {
+				count_controlled_ship = {
+					limit = { is_ship_size = starbase_exd }
+					count < 1
+				}
+			}
+			country_event = { id = roxwave.9 days = 1500 random = 200 }
+		}
+else_if = {
+			limit = {
+				count_controlled_ship = {
+					limit = { is_ship_size = starbase_exd }
+					count = 1
+				}
+			}
+			country_event = { id = roxwave.9 days = 1300 random = 200 }
+		}
+else_if = {
+			limit = {
+				count_controlled_ship = {
+					limit = { is_ship_size = starbase_exd }
+					count = 2
+				}
+			}
+			country_event = { id = roxwave.9 days = 1100 random = 200 }
+		}
+else_if = {
+			limit = {
+				count_controlled_ship = {
+					limit = { is_ship_size = starbase_exd }
+					count = 3
+				}
+			}
+			country_event = { id = roxwave.9 days = 900 random = 200 }
+		}
+else_if = {
+			limit = {
+				count_controlled_ship = {
+					limit = { is_ship_size = starbase_exd }
+					count = 4
+				}
+			}
+			country_event = { id = roxwave.9 days = 600 random = 200 }
+		}
+else_if = {
+			limit = {
+				count_controlled_ship = {
+					limit = { is_ship_size = starbase_exd }
+					count = 5
+				}
+			}
+			country_event = { id = roxwave.9 days = 400 random = 200 }
+		}
+else_if = {
+			limit = {
+				count_controlled_ship = {
+					limit = { is_ship_size = starbase_exd }
+					count = 6
+				}
+			}
+			country_event = { id = roxwave.9 days = 400 random = 200 }
+		}
+else_if = {
+			limit = {
+				count_controlled_ship = {
+					limit = { is_ship_size = starbase_exd }
+					count = 7
+				}
+			}
+			country_event = { id = roxwave.9 days = 300 random = 100 }
+		}
+else_if = {
+			limit = {
+				count_controlled_ship = {
+					limit = { is_ship_size = starbase_exd }
+					count = 8
+				}
+			}
+			country_event = { id = roxwave.9 days = 250 random = 50 }
+		}
+else_if = {
+			limit = {
+				count_controlled_ship = {
+					limit = { is_ship_size = starbase_exd }
+					count = 9
+				}
+			}
+			country_event = { id = roxwave.9 days = 200 random = 50 }
+		}
+else_if = {
+			limit = {
+				count_controlled_ship = {
+					limit = { is_ship_size = starbase_exd }
+					count > 9
+				}
+			}
+			country_event = { id = roxwave.9 days = 150 random = 50 }
+		}
+        }
+    }
+}
+country_event = {
+    id = roxwave.9
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_country_flag = rox_recover
+        NOT = { has_country_flag = rox_supply }
+        rox_gate_alive = { FACTION = root }
+    }
+    immediate = {
+        remove_country_flag = rox_recover
+        country_event = { id = crisis.1265 }
+    }
+}
+fleet_event = {
+    id = roxwave.8
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { exists = event_target:extradimensionals }
+    immediate = {
+        create_unbidden_fleet = yes
+        if = { limit = { is_difficulty >= 5 } create_unbidden_fleet = yes }
+    }
+}

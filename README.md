@@ -6,7 +6,9 @@ An unofficial investigation of the Prethoryn Scourge, the Contingency and all th
 
 **Windows · Stellaris 4.6.2 (9281) · Experimental · Changes the checksum**
 
-Choose one installation route. The all-in-one BAT contains the six patches below and runs offline. For a narrower change, download only the standalone BATs you want. Every standalone patch works directly on vanilla Stellaris. No other chapter is required.
+**Mod option:** [Two independent Workshop-ready packages](mod/README.md) separate **Bug Fixes** from **AI Changes**. Enable either or both through the launcher, without running an installer. The packages are prepared for upload but are not yet published on Steam Workshop; their mod loading still needs in-game validation.
+
+Choose one installation route: mods or BAT patches. Restore BAT changes before using the mods; do not stack them. The all-in-one BAT contains the six patches below and runs offline. For a narrower change, download only the standalone BATs you want. Every standalone patch works directly on vanilla Stellaris. No other chapter is required.
 
 ## Choose individual patches
 

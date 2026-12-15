@@ -1,0 +1,3 @@
+on_entering_system_fleet = { events = { ctgsiege.1 } }
+on_fleet_exit_battle = { events = { ctgsiege.1 } }
+on_monthly_pulse = { events = { ctgsiege.5 } }

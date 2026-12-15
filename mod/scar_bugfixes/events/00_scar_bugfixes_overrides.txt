@@ -1,0 +1,1688 @@
+# Selective vanilla event overrides. Keep this filename before crisis_events_*.
+namespace = crisis
+
+carrier_event = {
+	id = crisis.202
+	hide_window = yes
+
+	is_triggered_only = yes
+
+	trigger = {
+		pop_amount <= 100
+		exists = controller
+		controller = { is_country_type = "swarm" }
+	}
+
+	immediate = {
+        if = {
+            limit = { is_artificial = yes OR = { is_ringworld = yes is_planet_class = pc_habitat } }
+            solar_system = { save_event_target_as = starbase_system }
+            controller = { country_event = { id = lcrbase.1 days = 1 } }
+        }
+		controller = { save_event_target_as = swarm }
+		if = {
+			limit = {
+				is_artificial = no
+			}
+			change_pc = pc_infested
+			set_timed_planet_flag = { flag = psc_converting days = 6 }
+            carrier_event = { id = pscolony.4 days = 3 }
+		}
+		else_if = {
+			# Habitable Ring Worlds can't be infested...
+			# they are destroyed instead
+			limit = {
+				is_ringworld = yes
+			}
+			destroy_colony = yes
+			change_pc = pc_ringworld_habitable_damaged
+			reset_planet = yes
+		}
+		else_if = {
+			limit = { is_planet_class = pc_habitat }
+			clear_consecration_effect = yes
+			spawn_habitat_cracker_effect = yes
+		}
+
+        if = { limit = { NOT = { has_planet_flag = psc_converting } }
+            if = {
+            limit = {
+                is_planet_class = pc_infested
+                is_colony = yes
+                exists = owner
+                owner = { is_country_type = swarm }
+            }
+            solar_system = { save_event_target_as = starbase_system }
+            owner = { country_event = { id = lcrbase.5 } }
+        }
+        }
+	}
+}
+
+starbase_event = {
+	id = crisis.265
+	hide_window = yes
+
+	is_triggered_only = yes
+
+	trigger = {
+		from.owner = { is_country_type = swarm }
+	}
+
+	immediate = {
+        solar_system = { save_event_target_as = starbase_system }
+        if = {
+            limit = { is_space_citadel = yes }
+            from.owner = { country_event = { id = lcrbase.1 days = 5 } }
+        }
+        else = {
+            solar_system = {
+                set_timed_star_flag = { flag = lcr_main_clearing days = 6 }
+                set_timed_star_flag = { flag = lcr_replace_orbitals days = 6 }
+            }
+            from.owner = { country_event = { id = crisis.266 days = 5 } }
+        }
+	}
+}
+
+country_event = {
+	id = crisis.266
+	hide_window = yes
+
+	is_triggered_only = yes
+
+	immediate = {
+        if = {
+            limit = { exists = event_target:starbase_system }
+            event_target:starbase_system = { remove_star_flag = lcr_main_clearing }
+            country_event = { id = lcrbase.1 }
+        }
+	}
+}
+
+country_event = {
+	id = crisis.1000
+	hide_window = yes
+	fire_only_once = yes
+	is_triggered_only = yes
+
+	immediate = {
+		set_crisis_sound = extradimensional_crisis_ambient_stage_1
+		set_crisis_stage_1 = yes
+		create_country = {
+			name = "NAME_Portal_Holder_1"
+			type = portal_holder
+			flag = {
+				icon= {
+					category = "special"
+					file = "extradimensional_01.dds"
+				}
+				background= {
+					category = "backgrounds"
+					file = "circle.dds"
+				}
+				colors={
+					"black"
+					"black"
+					"null"
+					"null"
+				}
+			}
+			effect = {
+				save_global_event_target_as = portal_holder_1
+				every_playable_country = {
+					establish_communications_no_message = event_target:portal_holder_1
+				}
+			}
+		}
+		awaken_guardians_of_the_galaxy = yes
+
+		endgame_telemetry = extradimensional
+		set_global_flag = extradimensional_invasion_happened
+		set_global_flag = galactic_crisis_happened
+		random_system = {
+			limit = {
+				NOR = {
+					is_star_class = sc_pulsar
+					is_star_class = sc_binary_1
+					AND = {
+						exists = owner
+						owner = {
+							OR = {
+								is_country_type = fallen_empire
+								is_country_type = awakened_fallen_empire
+							}
+						}
+					}
+					has_star_flag = crisis_spawn_exclude
+				}
+			}
+			set_star_flag = extradimensional_origin_system
+			save_event_target_as = extradimensional_system
+			random_system_planet = {
+				create_species = {
+					name = "NAME_Unbidden"
+					class = EXD
+					namelist = Extradimensional
+					portrait = exd1_leader
+					traits = random
+					effect = { save_event_target_as = extradimensional_species }
+				}
+				create_country = {
+					name = "NAME_Unbidden"
+					type = "extradimensional"
+					species = event_target:extradimensional_species
+					name_list = "Extradimensional"
+					flag = {
+						icon= {
+							category = "special"
+							file = "extradimensional_01.dds"
+						}
+						background= {
+							category = "backgrounds"
+							file = "circle.dds"
+						}
+						colors={
+							"indigo"
+							"blue"
+							"null"
+							"null"
+						}
+					}
+					effect = {
+						set_country_flag = unbidden
+
+						create_ship_design = { design = "NAME_Void_Shaper" }
+						add_ship_design = last_created_design
+						create_ship_design = { design = "NAME_Unbidden_Anchor" }
+						add_ship_design = last_created_design
+						create_ship_design = { design = "NAME_Unbidden_Starbase" }
+						add_ship_design = last_created_design
+						save_global_event_target_as = extradimensionals
+						establish_communications_no_message = event_target:portal_holder_1
+						set_faction_hostility = {
+							target = event_target:portal_holder_1
+							set_hostile = no
+						}
+						set_graphical_culture = extra_dimensional_01
+						save_event_target_as = extradimensionals
+					}
+				}
+				event_target:extradimensionals = {
+					create_fleet = {
+						name = "NAME_Dimensional_Portal"
+						effect = {
+							set_owner = PREV
+							create_ship = {
+								name = random
+								design = "NAME_Unbidden_Portal"
+								graphical_culture = "extra_dimensional_01"
+								effect = { set_ship_flag = unbidden_portal }
+							}
+							set_location = {
+								target = PREVPREV
+								distance = 40
+								angle = random
+							}
+							save_event_target_as = dimensional_portal
+							fleet_event = { id = crisis.1003 days = 15 } # Second Fleet Arrives
+							fleet_event = { id = crisis.1003 days = 30 } # Third Fleet Arrives
+							fleet_event = { id = crisis.1003 days = 55 } # Fourth Fleet Arrives
+							fleet_event = { id = crisis.1003 days = 90 } # Fifth Fleet Arrives
+							fleet_event = { id = crisis.1003 days = 180 } # Sixth Fleet Arrives
+							fleet_event = { id = crisis.1003 days = 265 } # Seventh Fleet Arrives
+							fleet_event = { id = crisis.1003 days = 340 } # Eight Fleet Arrives
+							fleet_event = { id = crisis.1003 days = 425 } # Ninth Fleet Arrives
+							fleet_event = { id = crisis.1003 days = 550 } # Tenth Fleet Arrives
+							fleet_event = { id = crisis.1006 days = 20 } # First Constructor Arrives
+							fleet_event = { id = crisis.1006 days = 25 } # Second Constructor Arrives
+							fleet_event = { id = crisis.1006 days = 160 } # Third Constructor Arrives
+							fleet_event = { id = crisis.1006 days = 310 } # Fourth Constructor Arrives
+							event_target:extradimensionals = { set_timed_country_flag = { flag = rox_opening days = 365 } set_timed_country_flag = { flag = rox_supply days = 410 } save_event_target_as = rox_cycle  country_event = { id = crisis.1260 days = 350 } } # Spawn Cycle starts
+							#set_owner = event_target:portal_holder_1 #when first anchor built
+						}
+					}
+					create_leader = {
+						class = commander
+						species = event_target:extradimensional_species
+						name = random
+						skill = 3
+						traits = {
+							trait = leader_trait_ethereal
+						}
+					}
+					create_fleet = {
+						effect = {
+							set_owner = PREV
+							create_ship = {
+								name = random
+								design = "NAME_Revenant"
+								graphical_culture = "extra_dimensional_01"
+							}
+							assign_leader = last_created_leader
+							while = {
+								count = 24
+								create_ship = {
+									name = random
+									design = "NAME_Revenant"
+									graphical_culture = "extra_dimensional_01"
+								}
+							}
+							while = {
+								count = 40
+								create_ship = {
+									name = random
+									design = "NAME_Phantom"
+									graphical_culture = "extra_dimensional_01"
+								}
+							}
+							while = {
+								count = 60
+								create_ship = {
+									name = random
+									design = "NAME_Wraith"
+									graphical_culture = "extra_dimensional_01"
+								}
+							}
+							set_location = {
+								target = event_target:dimensional_portal
+								distance = 5
+								angle = random
+							}
+							set_fleet_stance = aggressive
+							set_aggro_range = 500
+							set_aggro_range_measure_from = self
+							set_fleet_bombardment_stance = armageddon
+						}
+					}
+				}
+			}
+			if = {
+				limit = { exists = starbase }
+				starbase = { fleet = { destroy_fleet = this } }
+			}
+			create_starbase = {
+				size = starbase_exd
+				owner = event_target:extradimensionals
+			}
+			star = {
+				create_ambient_object = {
+					type = "extradimensional_2"
+					location = this
+				}
+				last_created_ambient_object = {
+					set_ambient_object_flag = extradimensional_system_effect_2
+					set_location = {
+						target = prev
+						distance = 0
+						angle = random
+					}
+				}
+			}
+		}
+		observer_event = { id = observer.34 }
+		# make portal invincible
+		event_target:extradimensionals = {
+			random_controlled_ship = { ship_event = { id = crisis.1280 } }
+		}
+
+		# Custodian/Emperor Announcements
+		event_target:extradimensionals = { save_event_target_as = crisis_country }
+		if = {
+			limit = { has_galactic_custodian = yes }
+			random_playable_country = {
+				limit = { is_galactic_custodian = yes }
+				country_event = { id = custodian.50 days = 30 }
+			}
+		}
+		if = {
+			limit = { has_galactic_emperor = yes }
+			event_target:gal_emperor = {
+				country_event = { id = emperor.90 days = 30 }
+			}
+		}
+
+		every_country = {
+			limit = {
+				OR = {
+					is_country_type = default
+					is_country_type = fallen_empire
+					is_country_type = awakened_fallen_empire
+				}
+				intel_level = {
+					level = high
+					system = event_target:extradimensional_system
+				}
+			}
+			country_event = { id = crisis.1007 }
+		}
+		every_country = {
+			limit = {
+				OR = {
+					is_country_type = default
+					is_country_type = fallen_empire
+					is_country_type = awakened_fallen_empire
+				}
+				NOT = {
+					intel_level = {
+						level = high
+						system = event_target:extradimensional_system
+					}
+				}
+			}
+			country_event = { id = crisis.1008 }
+		}
+	}
+	after = {
+		every_playable_country = {
+			country_event = { id = timeline.67 } # Timeline Unbidden Crisis
+		}
+	}
+}
+
+carrier_event = {
+	id = crisis.1011
+	title = "crisis.1011.name"
+	desc = "crisis.1011.desc"
+	picture = GFX_evt_city_ruins
+	show_sound = event_ghost_town
+
+	is_triggered_only = yes
+
+	trigger = {
+		planet_devastation >= 100
+		FROM = {
+			OR = {
+				is_country_type = extradimensional
+				is_country_type = extradimensional_2
+				is_country_type = extradimensional_3
+			}
+		}
+	}
+
+	immediate = {
+        solar_system = { save_event_target_as = starbase_system }
+        from = { country_event = { id = lcrbase.1 days = 1 } }
+		add_threat = { who = from amount = 2 }
+		destroy_colony = yes
+		if = {
+			limit = {
+				is_artificial = no
+			}
+			random_list = {
+				50 = { change_pc = pc_barren }
+				50 = { change_pc = pc_barren_cold }
+			}
+			reset_planet = yes
+			add_modifier = {
+				modifier = "terraforming_candidate"
+				days = -1
+			}
+		}
+		else_if = {
+			limit = {
+				is_ringworld = yes
+			}
+			change_pc = pc_ringworld_habitable_damaged
+			reset_planet = yes
+		}
+		else_if = {
+			limit = { is_planet_class = pc_habitat }
+			clear_consecration_effect = yes
+			spawn_habitat_cracker_effect = yes
+		}
+		if = {
+			limit = { FROM = { is_country_type = extradimensional } }
+			every_country = {
+				limit = { has_event_chain = "extradimensional_invasion_chain" }
+				add_event_chain_counter = {
+					event_chain = "extradimensional_invasion_chain"
+					counter = "extradimensional_planets_1"
+					amount = 1
+				}
+			}
+		}
+		else_if = {
+			limit = { FROM = { is_country_type = extradimensional_2 } }
+			every_country = {
+				limit = { has_event_chain = "extradimensional_invasion_chain_2" }
+				add_event_chain_counter = {
+					event_chain = "extradimensional_invasion_chain_2"
+					counter = "extradimensional_planets_2"
+					amount = 1
+				}
+			}
+		}
+		else_if = {
+			limit = { FROM = { is_country_type = extradimensional_3 } }
+			every_country = {
+				limit = { has_event_chain = "extradimensional_invasion_chain_3" }
+				add_event_chain_counter = {
+					event_chain = "extradimensional_invasion_chain_3"
+					counter = "extradimensional_planets_3"
+					amount = 1
+				}
+			}
+		}
+
+	}
+
+	option = {
+		name = crisis.1011.a
+	}
+}
+
+country_event = {
+	id = crisis.1100
+	hide_window = yes
+	fire_only_once = yes
+
+	trigger = {
+		is_country_type = extradimensional
+		NOT = { has_global_flag = extradimensional_second_portal }
+		endgame_crisis_large_size_trigger = yes
+	}
+
+	mean_time_to_happen = {
+		months = 12
+	}
+
+	immediate = {
+		set_crisis_sound = extradimensional_crisis_ambient_stage_3
+		set_crisis_stage_3 = yes
+		set_global_flag = extradimensional_second_portal
+		random_system_within_border = {
+			limit = {
+				NOR = {
+					is_star_class = sc_pulsar
+					is_star_class = sc_binary_1
+					has_star_flag = extradimensional_origin_system
+				}
+			}
+			set_star_flag = extradimensional_second_portal_system
+			save_event_target_as = second_portal_system
+			random_system_planet = {
+				create_species = {
+					name = "NAME_Aberrant"
+					class = EXD
+					namelist = Extradimensional
+					portrait = exd2_leader
+					traits = random
+					effect = { save_event_target_as = extradimensional_hunters_species }
+				}
+				create_country = {
+					name = "NAME_Aberrant"
+					type = "extradimensional_2"
+					species = event_target:extradimensional_hunters_species
+					name_list = "Extradimensional"
+					flag = {
+						icon= {
+							category = "special"
+							file = "extradimensional_02.dds"
+						}
+						background= {
+							category = "backgrounds"
+							file = "triangle_split.dds"
+						}
+						colors={
+							"brown"
+							"orange"
+							"null"
+							"null"
+						}
+					}
+					effect = {
+						set_country_flag = aberrant
+						save_global_event_target_as = extradimensionals2
+						create_ship_design = { design = "NAME_Void_Former" }
+						add_ship_design = last_created_design
+						create_ship_design = { design = "NAME_Aberrant_Anchor" }
+						add_ship_design = last_created_design
+						create_ship_design = { design = "NAME_Unbidden_Starbase" }
+						add_ship_design = last_created_design
+						establish_communications_no_message = event_target:portal_holder_1
+						set_faction_hostility = {
+							target = event_target:portal_holder_1
+							set_hostile = no
+						}
+						save_event_target_as = extradimensional_hunters
+						set_graphical_culture = extra_dimensional_02
+					}
+				}
+				event_target:extradimensional_hunters = {
+					create_fleet = {
+						name = "NAME_Dimensional_Portal"
+						effect = {
+							set_owner = PREV
+							create_ship = {
+								name = random
+								design = "NAME_Aberrant_Portal"
+								graphical_culture = "extra_dimensional_02"
+								effect = { set_ship_flag = aberrant_portal }
+							}
+							set_location = {
+								target = PREVPREV
+								distance = 40
+								angle = random
+							}
+							save_event_target_as = second_portal
+							fleet_event = { id = crisis.1103 days = 1 } # Fleet Arrives
+							fleet_event = { id = crisis.1103 days = 5 } # Fleet Arrives
+							fleet_event = { id = crisis.1103 days = 15 } # Fleet Arrives
+							fleet_event = { id = crisis.1103 days = 30 } # Fleet Arrives
+							fleet_event = { id = crisis.1103 days = 45 } # Fleet Arrives
+							fleet_event = { id = crisis.1103 days = 60 } # Fleet Arrives
+							fleet_event = { id = crisis.1103 days = 150 } # Fleet Arrives
+							fleet_event = { id = crisis.1103 days = 350 } # Fleet Arrives
+							fleet_event = { id = crisis.1106 days = 20 } # Constructor Arrives
+							fleet_event = { id = crisis.1106 days = 25 } # Constructor Arrives
+							fleet_event = { id = crisis.1106 days = 90 } # Constructor Arrives
+							fleet_event = { id = crisis.1106 days = 210 } # Constructor Arrives
+							event_target:extradimensional_hunters = { set_timed_country_flag = { flag = rox_opening days = 565 } set_timed_country_flag = { flag = rox_supply days = 610 } save_event_target_as = rox_cycle  country_event = { id = crisis.1260 days = 550 } } # Spawn Cycle starts
+						}
+					}
+					random_list = {
+						25 = {
+							create_leader = {
+								class = commander
+								species = event_target:extradimensional_hunters_species
+								name = random
+								skill = 3
+								traits = {
+									trait = leader_trait_ethereal
+								}
+							}
+						}
+						25 = {
+							create_leader = {
+								class = commander
+								species = event_target:extradimensional_hunters_species
+								name = random
+								skill = 3
+								traits = {
+									trait = leader_trait_dimensional_stutter
+								}
+							}
+						}
+						50 = {
+							create_leader = {
+								class = commander
+								species = event_target:extradimensional_hunters_species
+								name = random
+								skill = 3
+							}
+						}
+					}
+					create_fleet = {
+						effect = {
+							set_owner = PREV
+							create_ship = {
+								name = random
+								design = "NAME_Huntress"
+								graphical_culture = "extra_dimensional_02"
+							}
+							assign_leader = last_created_leader
+							while = {
+								count = 12
+								create_ship = {
+									name = random
+									design = "NAME_Huntress"
+									graphical_culture = "extra_dimensional_02"
+								}
+							}
+							while = {
+								count = 20
+								create_ship = {
+									name = random
+									design = "NAME_Assassin"
+									graphical_culture = "extra_dimensional_02"
+								}
+							}
+							while = {
+								count = 30
+								create_ship = {
+									name = random
+									design = "NAME_Predator"
+									graphical_culture = "extra_dimensional_02"
+								}
+							}
+							set_location = {
+								target = event_target:second_portal
+								distance = 5
+								angle = random
+							}
+							set_fleet_stance = aggressive
+							set_aggro_range = 500
+							set_aggro_range_measure_from = self
+							set_fleet_bombardment_stance = armageddon
+						}
+					}
+				}
+			}
+			if = {
+				limit = { exists = starbase }
+				starbase = { fleet = { destroy_fleet = this } }
+			}
+			create_starbase = {
+				size = starbase_exd
+				owner = event_target:extradimensionals2
+			}
+			star = {
+				create_ambient_object = {
+					type = "extradimensional_2"
+					location = this
+				}
+				last_created_ambient_object = {
+					set_ambient_object_flag = extradimensional_system_effect_2
+					set_location = {
+						target = prev
+						distance = 0
+						angle = random
+					}
+				}
+			}
+		}
+		observer_event = { id = observer.36 }
+		# make portal invincible
+		event_target:extradimensionals2 = {
+			random_controlled_ship = { ship_event = { id = crisis.1280 } }
+		}
+		every_country = {
+			limit = {
+				OR = {
+					is_country_type = default
+					is_country_type = fallen_empire
+					is_country_type = awakened_fallen_empire
+				}
+			}
+			country_event = { id = crisis.1110 days = 1 }
+		}
+		random_country = {
+			limit = { is_country_type = extradimensional_2 }
+			establish_communications_no_message = root
+		}
+	}
+}
+
+country_event = {
+	id = crisis.1200
+	hide_window = yes
+	fire_only_once = yes
+
+	trigger = {
+		has_global_flag = extradimensionals_fight
+		NOT = { has_global_flag = extradimensional_third_portal }
+		is_country_type = extradimensional_2
+		any_country = { is_country_type = extradimensional }
+	}
+
+	mean_time_to_happen = {
+		months = 40
+	}
+
+	immediate = {
+		set_global_flag = extradimensional_third_portal
+		random_country = {
+			limit = { is_country_type = extradimensional }
+			random_system_within_border = {
+				limit = {
+					NOR = {
+						is_star_class = sc_pulsar
+						is_star_class = sc_binary_1
+						has_star_flag = extradimensional_origin_system
+						has_star_flag = extradimensional_second_portal_system
+					}
+				}
+				set_star_flag = extradimensional_third_portal_system
+				save_event_target_as = third_portal_system
+				random_system_planet = {
+					create_species = {
+						name = "NAME_Vehement"
+						class = EXD
+						namelist = Extradimensional
+						portrait = exd3_leader
+						traits = random
+						effect = { save_event_target_as = extradimensional_trespassers_species }
+					}
+					create_country = {
+						name = "NAME_Vehement"
+						type = "extradimensional_3"
+						species = event_target:extradimensional_trespassers_species
+						name_list = "Extradimensional"
+						flag = {
+							icon= {
+								category = "special"
+								file = "extradimensional_03.dds"
+							}
+							background= {
+								category = "backgrounds"
+								file = "stripe.dds"
+							}
+							colors={
+								"green"
+								"teal"
+								"null"
+								"null"
+							}
+						}
+						effect = {
+							set_country_flag = vehement
+							save_global_event_target_as = extradimensionals3
+							create_ship_design = { design = "NAME_Void_Weaver" }
+							add_ship_design = last_created_design
+							create_ship_design = { design = "NAME_Vehement_Anchor" }
+							add_ship_design = last_created_design
+							create_ship_design = { design = "NAME_Unbidden_Starbase" }
+							add_ship_design = last_created_design
+							establish_communications_no_message = event_target:portal_holder_1
+							set_faction_hostility = {
+								target = event_target:portal_holder_1
+								set_hostile = no
+							}
+							set_graphical_culture = extra_dimensional_03
+							save_event_target_as = extradimensional_trespassers
+						}
+					}
+					event_target:extradimensional_trespassers = {
+						create_fleet = {
+							name = "NAME_Dimensional_Portal"
+							effect = {
+								set_owner = PREV
+								create_ship = {
+									name = random
+									design = "NAME_Vehement_Portal"
+									graphical_culture = "extra_dimensional_03"
+									effect = { set_ship_flag = vehement_portal }
+								}
+								set_location = {
+									target = PREVPREV
+									distance = 40
+									angle = random
+								}
+								save_event_target_as = third_portal
+								fleet_event = { id = crisis.1203 days = 1 } # Fleet Arrives
+								fleet_event = { id = crisis.1203 days = 5 } # Fleet Arrives
+								fleet_event = { id = crisis.1203 days = 15 } # Fleet Arrives
+								fleet_event = { id = crisis.1203 days = 30 } # Fleet Arrives
+								fleet_event = { id = crisis.1203 days = 45 } # Fleet Arrives
+								fleet_event = { id = crisis.1203 days = 60 } # Fleet Arrives
+								fleet_event = { id = crisis.1203 days = 150 } # Fleet Arrives
+								fleet_event = { id = crisis.1203 days = 350 } # Fleet Arrives
+								fleet_event = { id = crisis.1206 days = 20 } # Constructor Arrives
+								fleet_event = { id = crisis.1206 days = 25 } # Constructor Arrives
+								fleet_event = { id = crisis.1206 days = 90 } # Constructor Arrives
+								fleet_event = { id = crisis.1206 days = 210 } # Constructor Arrives
+								event_target:extradimensional_trespassers = { set_timed_country_flag = { flag = rox_opening days = 565 } set_timed_country_flag = { flag = rox_supply days = 610 } save_event_target_as = rox_cycle  country_event = {	id = crisis.1260 days = 550 } } # Spawn Cycle starts
+							}
+						}
+						random_list = {
+							25 = {
+								create_leader = {
+									class = commander
+									species = event_target:extradimensional_trespassers_species
+									name = random
+									skill = 3
+									traits = {
+										trait = leader_trait_ethereal
+									}
+								}
+							}
+							25 = {
+								create_leader = {
+									class = commander
+									species = event_target:extradimensional_trespassers_species
+									name = random
+									skill = 3
+									traits = {
+										trait = leader_trait_dimensional_stutter
+									}
+								}
+							}
+							50 = {
+								create_leader = {
+									class = commander
+									species = event_target:extradimensional_trespassers_species
+									name = random
+									skill = 3
+								}
+							}
+						}
+						create_fleet = {
+							effect = {
+								set_owner = PREV
+								create_ship = {
+									name = random
+									design = "NAME_Eradicator"
+									graphical_culture = "extra_dimensional_03"
+								}
+								assign_leader = last_created_leader
+								while = {
+									count = 12
+									create_ship = {
+										name = random
+										design = "NAME_Eradicator"
+										graphical_culture = "extra_dimensional_03"
+									}
+								}
+								while = {
+									count = 20
+									create_ship = {
+										name = random
+										design = "NAME_Annihilator"
+										graphical_culture = "extra_dimensional_03"
+									}
+								}
+								while = {
+									count = 30
+									create_ship = {
+										name = random
+										design = "NAME_Obliterator"
+										graphical_culture = "extra_dimensional_03"
+									}
+								}
+								set_location = {
+									target = event_target:third_portal
+									distance = 5
+									angle = random
+								}
+								set_fleet_stance = aggressive
+								set_aggro_range = 500
+								set_aggro_range_measure_from = self
+								set_fleet_bombardment_stance = armageddon
+							}
+						}
+					}
+				}
+				if = {
+					limit = { exists = starbase }
+					starbase = { fleet = { destroy_fleet = this } }
+				}
+				create_starbase = {
+					size = starbase_exd
+					owner = event_target:extradimensionals3
+				}
+				star = {
+					create_ambient_object = {
+						type = "extradimensional_2"
+						location = this
+					}
+					last_created_ambient_object = {
+						set_ambient_object_flag = extradimensional_system_effect_2
+						set_location = {
+							target = prev
+							distance = 0
+							angle = random
+						}
+					}
+				}
+			}
+			establish_communications_no_message = event_target:extradimensional_trespassers
+		}
+		observer_event = { id = observer.38 }
+		# make portal invincible
+		event_target:extradimensionals3 = {
+			random_controlled_ship = { ship_event = { id= crisis.1280 } }
+		}
+		every_country = {
+			limit = {
+				OR = {
+					is_country_type = default
+					is_country_type = fallen_empire
+					is_country_type = awakened_fallen_empire
+				}
+			}
+			country_event = { id = crisis.1210 days = 1 }
+		}
+		establish_communications_no_message = event_target:extradimensional_trespassers
+	}
+}
+
+country_event = {
+	id = crisis.1260
+	hide_window = yes
+
+	is_triggered_only = yes
+
+	trigger = {
+		OR = {
+			is_country_type = extradimensional
+			is_country_type = extradimensional_2
+			is_country_type = extradimensional_3
+		}
+		rox_wave_invader = yes
+        rox_gate_alive = { FACTION = root }
+        OR = {
+            NOT = { has_country_flag = rox_supply }
+            exists = event_target:rox_cycle
+        }
+	}
+
+
+	immediate = {
+		# Spawn Construction Ships if needed
+		remove_country_flag = rox_recover
+        save_event_target_as = rox_cycle
+        if = { limit = { has_country_flag = rox_supply } remove_country_flag = rox_supply }
+        set_timed_country_flag = { flag = rox_supply days = 1760 }
+		# If at fleet cap
+		if = {
+			limit = {
+				num_ships > 2000
+			}
+			country_event = { id = crisis.1260 days = 600 random = 200 } # Check again later
+		}
+		# If no Anchors
+		else_if = {
+			limit = {
+				count_controlled_ship = {
+					limit = { is_ship_size = starbase_exd }
+					count < 1
+				}
+			}
+			country_event = { id = crisis.1265 days = 1500 random = 200 }
+		}
+		else_if = {
+			limit = {
+				count_controlled_ship = {
+					limit = { is_ship_size = starbase_exd }
+					count = 1
+				}
+			}
+			country_event = { id = crisis.1265 days = 1300 random = 200 }
+		}
+		else_if = {
+			limit = {
+				count_controlled_ship = {
+					limit = { is_ship_size = starbase_exd }
+					count = 2
+				}
+			}
+			country_event = { id = crisis.1265 days = 1100 random = 200 }
+		}
+		else_if = {
+			limit = {
+				count_controlled_ship = {
+					limit = { is_ship_size = starbase_exd }
+					count = 3
+				}
+			}
+			country_event = { id = crisis.1265 days = 900 random = 200 }
+		}
+		else_if = {
+			limit = {
+				count_controlled_ship = {
+					limit = { is_ship_size = starbase_exd }
+					count = 4
+				}
+			}
+			country_event = { id = crisis.1265 days = 600 random = 200 }
+		}
+		else_if = {
+			limit = {
+				count_controlled_ship = {
+					limit = { is_ship_size = starbase_exd }
+					count = 5
+				}
+			}
+			country_event = { id = crisis.1265 days = 400 random = 200 }
+		}
+		else_if = {
+			limit = {
+				count_controlled_ship = {
+					limit = { is_ship_size = starbase_exd }
+					count = 6
+				}
+			}
+			country_event = { id = crisis.1265 days = 400 random = 200 }
+		}
+		else_if = {
+			limit = {
+				count_controlled_ship = {
+					limit = { is_ship_size = starbase_exd }
+					count = 7
+				}
+			}
+			country_event = { id = crisis.1265 days = 300 random = 100 }
+		}
+		else_if = {
+			limit = {
+				count_controlled_ship = {
+					limit = { is_ship_size = starbase_exd }
+					count = 8
+				}
+			}
+			country_event = { id = crisis.1265 days = 250 random = 50 }
+		}
+		else_if = {
+			limit = {
+				count_controlled_ship = {
+					limit = { is_ship_size = starbase_exd }
+					count = 9
+				}
+			}
+			country_event = { id = crisis.1265 days = 200 random = 50 }
+		}
+		else_if = {
+			limit = {
+				count_controlled_ship = {
+					limit = { is_ship_size = starbase_exd }
+					count > 9
+				}
+			}
+			country_event = { id = crisis.1265 days = 150 random = 50 }
+		}
+	}
+}
+
+country_event = {
+	id = crisis.1265
+	hide_window = yes
+
+	is_triggered_only = yes
+
+	trigger = {
+		# Must only trigger if portal is still alive
+		rox_wave_invader = yes
+        rox_gate_alive = { FACTION = root }
+        OR = {
+            NOT = { has_country_flag = rox_supply }
+            exists = event_target:rox_cycle
+        }
+	}
+
+	immediate = {
+		rox_locate_gate = { FACTION = root }
+        save_event_target_as = rox_cycle
+        owner_species = { save_event_target_as = extradimensional_species }
+        if = {
+            limit = { num_ships <= 2000 exists = event_target:dimensional_portal }
+            if = {
+                limit = { is_country_type = extradimensional }
+                save_event_target_as = extradimensionals
+                event_target:dimensional_portal = { fleet = { fleet_event = { id = roxwave.8 } } }
+            }
+            else_if = {
+                limit = { is_country_type = extradimensional_2 }
+                save_event_target_as = extradimensionals2
+                create_aberrant_fleet = yes
+                if = { limit = { is_difficulty >= 5 } create_aberrant_fleet = yes }
+            }
+            else_if = {
+                limit = { is_country_type = extradimensional_3 }
+                save_event_target_as = extradimensionals3
+                create_vehement_fleet = yes
+                if = { limit = { is_difficulty >= 5 } create_vehement_fleet = yes }
+            }
+        }
+        country_event = { id = crisis.1260 }
+	}
+}
+
+country_event = {
+	id = crisis.1266
+	hide_window = yes
+
+	is_triggered_only = yes
+
+	trigger = {
+		# Must only trigger if portal is still alive
+		rox_wave_invader = yes
+        rox_gate_alive = { FACTION = root }
+        NOT = { has_country_flag = rox_builder_delay }
+
+		count_controlled_ship = {
+			limit = { is_ship_size = construction_ship_ed }
+			count < 3
+		}
+	}
+
+	immediate = {
+		# Extradimensionals 1
+		rox_locate_gate = { FACTION = root }
+        set_timed_country_flag = { flag = rox_builder_delay days = 180 }
+        if = {
+            limit = {
+                event_target:dimensional_portal = {
+                    solar_system = {
+                        OR = {
+                            NOT = { exists = space_owner }
+                            AND = { exists = space_owner space_owner = { NOT = { is_same_value = root } } }
+                            NOT = { rox_wave_safe = { FACTION = root } }
+                        }
+                    }
+                }
+            }
+            random_controlled_ship = {
+                limit = {
+                    is_ship_size = starbase_exd
+                    solar_system = { rox_wave_safe = { FACTION = root } }
+                }
+                save_event_target_as = rox_anchor
+            }
+        }
+		if = {
+			limit = { is_country_type = extradimensional }
+			while = {
+				count = 2
+				create_fleet = {
+					effect = {
+						set_owner = ROOT
+						create_ship = {
+							name = random
+							design = "NAME_Void_Shaper"
+							graphical_culture = "extra_dimensional_01"
+						}
+						if = {
+                            limit = { exists = event_target:rox_anchor }
+                            set_location = { target = event_target:rox_anchor distance = 5 angle = random }
+                        }
+                        else = {
+                            set_location = { target = event_target:dimensional_portal distance = 5 angle = random }
+                        }
+					}
+				}
+			}
+		}
+
+		# Extradimensionals 2
+		else_if = {
+			limit = { is_country_type = extradimensional_2 }
+			while = {
+				count = 2
+				create_fleet = {
+					effect = {
+						set_owner = ROOT
+						create_ship = {
+							name = random
+							design = "NAME_Void_Former"
+							graphical_culture = "extra_dimensional_02"
+						}
+						if = {
+                            limit = { exists = event_target:rox_anchor }
+                            set_location = { target = event_target:rox_anchor distance = 5 angle = random }
+                        }
+                        else = {
+                            set_location = { target = event_target:dimensional_portal distance = 5 angle = random }
+                        }
+					}
+				}
+			}
+		}
+
+		# Extradimensionals 3
+		else_if = {
+			limit = { is_country_type = extradimensional_3 }
+			while = {
+				count = 2
+				create_fleet = {
+					effect = {
+						set_owner = ROOT
+						create_ship = {
+							name = random
+							design = "NAME_Void_Weaver"
+							graphical_culture = "extra_dimensional_03"
+						}
+						if = {
+                            limit = { exists = event_target:rox_anchor }
+                            set_location = { target = event_target:rox_anchor distance = 5 angle = random }
+                        }
+                        else = {
+                            set_location = { target = event_target:dimensional_portal distance = 5 angle = random }
+                        }
+					}
+				}
+			}
+		}
+	}
+}
+
+ship_event = {
+	id = crisis.1267
+	hide_window = yes
+
+	is_triggered_only = yes
+
+	trigger = {
+		#is_ship_size = starbase_exd # now implicit
+		owner = {
+			OR = {
+				is_country_type = extradimensional
+				is_country_type = extradimensional_2
+				is_country_type = extradimensional_3
+			}
+			# Must only trigger if portal is still alive
+			rox_gate_alive = { FACTION = root.owner }
+			OR = {
+				is_country_type = extradimensional
+				is_country_type = extradimensional_2
+				is_country_type = extradimensional_3
+			}
+			num_ships < 2001
+		}
+	}
+
+	immediate = {
+		owner = {
+			rox_locate_gate = { FACTION = root.owner }
+			owner_species = { save_event_target_as = extradimensional_species }
+
+			# Extradimensionals 1
+			if = {
+				limit = { is_country_type = extradimensional }
+
+				# Create Admiral
+				random_list = {
+					25 = {
+						create_leader = {
+							class = commander
+							species = event_target:extradimensional_species
+							name = random
+							skill = 3
+							traits = {
+								trait = leader_trait_ethereal
+							}
+						}
+					}
+					25 = {
+						create_leader = {
+							class = commander
+							species = event_target:extradimensional_species
+							name = random
+							skill = 3
+							traits = {
+								trait = leader_trait_dimensional_stutter
+							}
+						}
+					}
+					50 = {
+						create_leader = {
+							class = commander
+							species = event_target:extradimensional_species
+							name = random
+							skill = 3
+						}
+					}
+				}
+
+				# Create Fleet
+				create_fleet = {
+					effect = {
+						set_owner = ROOT.owner
+						create_ship = {
+							name = random
+							design = "NAME_Revenant"
+							graphical_culture = "extra_dimensional_01"
+						}
+						assign_leader = last_created_leader
+						while = {
+							count = 3
+							create_ship = {
+								name = random
+								design = "NAME_Revenant"
+								graphical_culture = "extra_dimensional_01"
+							}
+						}
+						while = {
+							count = 5
+							create_ship = {
+								name = random
+								design = "NAME_Phantom"
+								graphical_culture = "extra_dimensional_01"
+							}
+						}
+						while = {
+							count = 10
+							create_ship = {
+								name = random
+								design = "NAME_Wraith"
+								graphical_culture = "extra_dimensional_01"
+							}
+						}
+						set_location = {
+							target = event_target:dimensional_portal
+							distance = 5
+							angle = random
+						}
+						set_fleet_stance = aggressive
+						set_aggro_range = 500
+						set_aggro_range_measure_from = self
+						set_fleet_bombardment_stance = armageddon
+					}
+				}
+			}
+
+			# Extradimensionals 2
+			else_if = {
+				limit = { is_country_type = extradimensional_2 }
+
+				# Create Admiral
+				random_list = {
+					25 = {
+						create_leader = {
+							class = commander
+							species = event_target:extradimensional_species
+							name = random
+							skill = 3
+							traits = {
+								trait = leader_trait_ethereal
+							}
+						}
+					}
+					25 = {
+						create_leader = {
+							class = commander
+							species = event_target:extradimensional_species
+							name = random
+							skill = 3
+							traits = {
+								trait = leader_trait_dimensional_stutter
+							}
+						}
+					}
+					50 = {
+						create_leader = {
+							class = commander
+							species = event_target:extradimensional_species
+							name = random
+							skill = 3
+						}
+					}
+				}
+
+				# Create Fleet
+				create_fleet = {
+					effect = {
+						set_owner = ROOT.owner
+						create_ship = {
+							name = random
+							design = "NAME_Huntress"
+							graphical_culture = "extra_dimensional_02"
+						}
+						assign_leader = last_created_leader
+						while = {
+							count = 3
+							create_ship = {
+								name = random
+								design = "NAME_Huntress"
+								graphical_culture = "extra_dimensional_02"
+							}
+						}
+						while = {
+							count = 5
+							create_ship = {
+								name = random
+								design = "NAME_Assassin"
+								graphical_culture = "extra_dimensional_02"
+							}
+						}
+						while = {
+							count = 10
+							create_ship = {
+								name = random
+								design = "NAME_Predator"
+								graphical_culture = "extra_dimensional_02"
+							}
+						}
+						set_location = {
+							target = event_target:dimensional_portal
+							distance = 5
+							angle = random
+						}
+						set_fleet_stance = aggressive
+						set_aggro_range = 500
+						set_aggro_range_measure_from = self
+						set_fleet_bombardment_stance = armageddon
+					}
+				}
+			}
+
+			# Extradimensionals 3
+			else_if = {
+				limit = { is_country_type = extradimensional_3 }
+
+				# Create Admiral
+				random_list = {
+					25 = {
+						create_leader = {
+							class = commander
+							species = event_target:extradimensional_species
+							name = random
+							skill = 3
+							traits = {
+								trait = leader_trait_ethereal
+							}
+						}
+					}
+					25 = {
+						create_leader = {
+							class = commander
+							species = event_target:extradimensional_species
+							name = random
+							skill = 3
+							traits = {
+								trait = leader_trait_dimensional_stutter
+							}
+						}
+					}
+					50 = {
+						create_leader = {
+							class = commander
+							species = event_target:extradimensional_species
+							name = random
+							skill = 3
+						}
+					}
+				}
+
+				# Create Fleet
+				create_fleet = {
+					effect = {
+						set_owner = ROOT.owner
+						create_ship = {
+							name = random
+							design = "NAME_Eradicator"
+							graphical_culture = "extra_dimensional_03"
+						}
+						assign_leader = last_created_leader
+						while = {
+							count = 3
+							create_ship = {
+								name = random
+								design = "NAME_Eradicator"
+								graphical_culture = "extra_dimensional_03"
+							}
+						}
+						while = {
+							count = 5
+							create_ship = {
+								name = random
+								design = "NAME_Annihilator"
+								graphical_culture = "extra_dimensional_03"
+							}
+						}
+						while = {
+							count = 10
+							create_ship = {
+								name = random
+								design = "NAME_Obliterator"
+								graphical_culture = "extra_dimensional_03"
+							}
+						}
+						set_location = {
+							target = event_target:dimensional_portal
+							distance = 5
+							angle = random
+						}
+						set_fleet_stance = aggressive
+						set_aggro_range = 500
+						set_aggro_range_measure_from = self
+						set_fleet_bombardment_stance = armageddon
+					}
+				}
+			}
+		}
+	}
+}
+
+starbase_event = {
+	id = crisis.1320
+	hide_window = yes
+
+	is_triggered_only = yes
+
+	trigger = {
+		from.owner = {
+			OR = {
+				is_country_type = extradimensional
+				is_country_type = extradimensional_2
+				is_country_type = extradimensional_3
+			}
+		}
+	}
+
+	immediate = {
+        solar_system = { save_event_target_as = starbase_system }
+        if = {
+            limit = { is_space_citadel = yes }
+            from.owner = { country_event = { id = lcrbase.1 days = 5 } }
+        }
+        else = {
+            solar_system = {
+                set_timed_star_flag = { flag = lcr_main_clearing days = 6 }
+                set_timed_star_flag = { flag = lcr_replace_orbitals days = 6 }
+            }
+            from.owner = { country_event = { id = crisis.1321 days = 5 } }
+        }
+	}
+}
+
+country_event = {
+	id = crisis.1321
+	hide_window = yes
+
+	is_triggered_only = yes
+
+	immediate = {
+        if = {
+            limit = { exists = event_target:starbase_system }
+            event_target:starbase_system = { remove_star_flag = lcr_main_clearing }
+            country_event = { id = lcrbase.1 }
+        }
+	}
+}
+
+carrier_event = {
+	id = crisis.2044
+	hide_window = yes
+
+	is_triggered_only = yes
+
+	trigger = {
+		exists = event_target:custodian_bot
+		count_owned_pop_amount = {
+			limit = {
+				NOT = {
+					is_same_species = event_target:custodian_bot
+				}
+			}
+			count <= 100
+		}
+		exists = controller
+		controller = { is_country_type = "ai_empire" }
+	}
+
+	immediate = {
+		controller = { save_event_target_as = contingency }
+		set_owner = controller
+		create_pop_group = { species = event_target:custodian_bot }
+		create_pop_group = { species = event_target:custodian_bot }
+		create_pop_group = { species = event_target:custodian_bot }
+		every_owned_pop_group = {
+			limit = {
+				NOT = {
+					is_same_species = event_target:custodian_bot
+				}
+			}
+			kill_all_pop = yes
+		}
+		create_army = {
+			owner = event_target:contingency
+			type = "robotic_defense_army"
+		}
+		create_army = {
+			owner = event_target:contingency
+			type = "robotic_defense_army"
+		}
+		create_army = {
+			owner = event_target:contingency
+			type = "robotic_defense_army"
+		}
+		create_army = {
+			owner = event_target:contingency
+			type = "robotic_defense_army"
+		}
+		create_army = {
+			owner = event_target:contingency
+			type = "robotic_defense_army"
+		}
+		create_army = {
+			owner = event_target:contingency
+			type = "robotic_defense_army"
+		}
+		every_country = {
+			limit = { has_event_chain = "ai_crisis_chain" }
+			add_event_chain_counter = {
+				event_chain = "ai_crisis_chain"
+				counter = "assimilated_worlds"
+				amount = 1
+			}
+		}
+
+        if = {
+            limit = { is_colony = yes exists = owner owner = { is_same_value = event_target:contingency } }
+            solar_system = { save_event_target_as = starbase_system }
+            owner = { country_event = { id = lcrbase.5 } }
+        }
+	}
+}
+
+starbase_event = {
+	id = crisis.2610
+	hide_window = yes
+
+	is_triggered_only = yes
+
+	trigger = {
+		from.owner = { is_country_type = ai_empire }
+	}
+
+	immediate = {
+        solar_system = { save_event_target_as = starbase_system }
+        if = {
+            limit = { is_space_citadel = yes }
+            from.owner = { country_event = { id = lcrbase.1 days = 5 } }
+        }
+        else = {
+            solar_system = {
+                set_timed_star_flag = { flag = lcr_main_clearing days = 6 }
+                set_timed_star_flag = { flag = lcr_replace_orbitals days = 6 }
+            }
+            from.owner = { country_event = { id = crisis.2611 days = 5 } }
+        }
+	}
+}
+
+country_event = {
+	id = crisis.2611
+	hide_window = yes
+
+	is_triggered_only = yes
+
+	immediate = {
+        if = {
+            limit = { exists = event_target:starbase_system }
+            event_target:starbase_system = { remove_star_flag = lcr_main_clearing }
+            country_event = { id = lcrbase.1 }
+        }
+	}
+}

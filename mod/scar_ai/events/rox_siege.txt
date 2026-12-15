@@ -1,0 +1,480 @@
+namespace = roxsiege
+
+# Let combat, starbase removal and ownership changes finish first.
+fleet_event = {
+    id = roxsiege.1
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = owner
+        owner = { rox_invader = yes }
+        is_ship_class = shipclass_military
+        is_mobile = yes
+        exists = solar_system
+    }
+    immediate = {
+        if = { limit = { has_fleet_flag = rox_course } remove_fleet_flag = rox_course }
+        if = {
+            limit = { has_fleet_flag = rox_order_lock }
+            fleet_event = { id = roxsiege.15 days = 1 }
+        }
+        fleet_event = { id = roxsiege.3 days = 1 }
+    }
+}
+
+# Old saves and recovery after interrupted timers.
+event = {
+    id = roxsiege.2
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        every_country = {
+            limit = { rox_invader = yes }
+            every_owned_fleet = {
+                limit = { is_ship_class = shipclass_constructor }
+                fleet_event = { id = roxsiege.6 }
+            }
+            every_owned_fleet = {
+                limit = {
+                    is_ship_class = shipclass_military
+                    is_mobile = yes
+                }
+                if = {
+                    limit = {
+                        OR = { has_fleet_flag = rox_order_lock has_fleet_flag = rox_passive }
+                        OR = { NOT = { has_fleet_flag = rox_watch } rox_lock_enabled = no }
+                    }
+                    fleet_event = { id = roxsiege.12 }
+                }
+                fleet_event = { id = roxsiege.3 }
+            }
+        }
+    }
+}
+
+
+# Entry, post-battle, orbit departure and monthly repair. Only one live timer per fleet.
+fleet_event = {
+    id = roxsiege.3
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        rox_lock_enabled = yes
+        rox_line_fleet = yes
+        NOT = { has_fleet_flag = rox_watch }
+        rox_occupied_system = yes
+    }
+    immediate = {
+        fleet_event = { id = roxsiege.10 }
+    }
+}
+
+# All state used for movement expires even if the chain is interrupted.
+fleet_event = {
+    id = roxsiege.10
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        fleet_event = { id = roxsiege.12 }
+        if = { limit = { has_fleet_flag = rox_watch } remove_fleet_flag = rox_watch }
+        if = {
+            limit = { rox_lock_enabled = yes rox_line_fleet = yes rox_occupied_system = yes }
+            set_timed_fleet_flag = { flag = rox_watch days = 12 }
+            fleet_event = { id = roxsiege.10 days = 5 }
+            if = {
+                limit = { NOT = { has_fleet_flag = rox_brake } }
+                set_timed_fleet_flag = { flag = rox_brake days = 20 }
+                every_controlled_ship = {
+                    if = { limit = { has_modifier = rox_local_charge } remove_modifier = rox_local_charge }
+                    add_modifier = { modifier = rox_local_charge days = 30 }
+                }
+            }
+            if = {
+                limit = {
+                    is_in_combat = no
+                    is_disabled = no
+                    NOT = {
+                        solar_system = {
+                            any_system_planet = {
+                                rox_colony = yes
+                                has_orbital_bombardment = yes
+                                any_fleet_in_orbit = { is_same_value = root }
+                            }
+                        }
+                    }
+                }
+                if = {
+                    limit = {
+                        OR = {
+                            NOT = { has_fleet_flag = rox_course }
+                            NOT = {
+                                solar_system = {
+                                    any_system_planet = {
+                                        rox_colony = yes
+                                        OR = { has_planet_flag = rox_focus@root has_planet_flag = rox_pin@root }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    fleet_event = { id = roxsiege.11 }
+                }
+            }
+        }
+        else = {
+            every_controlled_ship = {
+                limit = { has_modifier = rox_local_charge }
+                remove_modifier = rox_local_charge
+            }
+            if = { limit = { has_fleet_flag = rox_course } remove_fleet_flag = rox_course }
+            if = { limit = { has_fleet_flag = rox_brake } remove_fleet_flag = rox_brake }
+        }
+    }
+}
+
+# Recheck fleet location at every decision. Never orbit a stale target in another system.
+fleet_event = {
+    id = roxsiege.11
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { rox_lock_enabled = yes rox_line_fleet = yes is_in_combat = no rox_occupied_system = yes }
+    immediate = {
+        solar_system = {
+            if = {
+                limit = { root = { has_fleet_flag = rox_passive } any_system_planet = { rox_colony = yes has_planet_flag = rox_pin@root } }
+                random_system_planet = {
+                    limit = { rox_colony = yes has_planet_flag = rox_pin@root }
+                    save_event_target_as = rox_goal
+                }
+            }
+            else_if = {
+                limit = { any_system_planet = { rox_colony = yes has_planet_flag = rox_focus@root } }
+                random_system_planet = {
+                    limit = { rox_colony = yes has_planet_flag = rox_focus@root }
+                    save_event_target_as = rox_goal
+                }
+            }
+            else_if = {
+                limit = {
+                    any_system_planet = {
+                        rox_colony = yes
+                        has_orbital_bombardment = no
+                        NOT = { has_planet_flag = rox_pending }
+                    }
+                }
+                random_system_planet = {
+                    limit = {
+                        rox_colony = yes
+                        has_orbital_bombardment = no
+                        NOT = { has_planet_flag = rox_pending }
+                    }
+                    save_event_target_as = rox_goal
+                }
+            }
+            else = {
+                random_system_planet = {
+                    limit = { rox_colony = yes }
+                    save_event_target_as = rox_goal
+                }
+            }
+        }
+        if = {
+            limit = {
+                exists = event_target:rox_goal
+                event_target:rox_goal = {
+                    rox_colony = yes
+                    solar_system = { is_same_value = root.solar_system }
+                }
+            }
+            if = { limit = { has_fleet_flag = rox_course } remove_fleet_flag = rox_course }
+            set_timed_fleet_flag = { flag = rox_course days = 30 }
+            event_target:rox_goal = {
+                if = {
+                    limit = { NOT = { has_planet_flag = rox_focus@root } }
+                    set_timed_planet_flag = { flag = rox_focus@root days = 180 }
+                }
+                if = {
+                    limit = { NOT = { has_planet_flag = rox_pending } }
+                    set_timed_planet_flag = { flag = rox_pending days = 90 }
+                }
+            }
+            if = {
+                limit = { has_fleet_flag = rox_order_lock }
+                set_event_locked = no
+                remove_fleet_flag = rox_order_lock
+            }
+            clear_orders = yes
+            clear_fleet_actions = this
+            remove_auto_move_target = yes
+            set_fleet_bombardment_stance = armageddon
+            queue_actions = {
+                move_to = event_target:rox_goal
+                orbit_planet = event_target:rox_goal
+            }
+        }
+    }
+}
+
+# Confirm bombardment before applying the order lock.
+carrier_event = {
+    id = roxsiege.4
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_planet_flag = rox_pending
+        from = { rox_invader = yes }
+    }
+    immediate = {
+        remove_planet_flag = rox_pending
+        every_fleet_in_orbit = {
+            limit = { is_ship_class = shipclass_military exists = owner owner = { rox_invader = yes } }
+            fleet_event = { id = roxsiege.12 }
+        }
+    }
+}
+
+# Only supplement idle builders. A destination is reserved per fleet, never per save ID.
+fleet_event = {
+    id = roxsiege.6
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = owner
+        owner = { rox_invader = yes }
+        is_ship_class = shipclass_constructor
+        exists = controller
+        controller = { is_same_value = root.owner }
+        any_controlled_ship = { is_ship_size = construction_ship_ed }
+        is_in_combat = no
+        exists = solar_system
+        NOT = { has_fleet_flag = rox_building }
+    }
+    immediate = {
+        if = {
+            limit = {
+                solar_system = {
+                    rox_site = yes
+                    OR = { has_star_flag = rox_claim@root NOT = { has_star_flag = rox_reserved } }
+                }
+                OR = { is_fleet_idle = yes solar_system = { has_star_flag = rox_claim@root } }
+            }
+            solar_system = {
+                save_event_target_as = rox_worksite
+                set_timed_star_flag = { flag = rox_reserved days = 120 }
+            }
+            set_timed_fleet_flag = { flag = rox_building days = 120 }
+            fleet_event = { id = roxsiege.7 days = 90 }
+        }
+        else_if = {
+            limit = { is_fleet_idle = yes NOT = { has_fleet_flag = rox_travel } }
+            solar_system = {
+                closest_system = {
+                    limit = {
+                        rox_site = yes
+                        NOT = { has_star_flag = rox_reserved }
+                    }
+                    use_bypasses = no
+                    min_steps = 1
+                    max_steps = 6
+                    set_timed_star_flag = { flag = rox_reserved days = 360 }
+                    set_timed_star_flag = { flag = rox_claim@root days = 360 }
+                    save_event_target_as = rox_destination
+                    root = {
+                        set_timed_fleet_flag = { flag = rox_travel days = 360 }
+                        queue_actions = { move_to = event_target:rox_destination }
+                    }
+                }
+            }
+        }
+    }
+}
+fleet_event = {
+    id = roxsiege.7
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = owner
+        owner = { rox_invader = yes }
+        is_ship_class = shipclass_constructor
+        exists = controller
+        controller = { is_same_value = root.owner }
+        any_controlled_ship = { is_ship_size = construction_ship_ed }
+        is_in_combat = no
+        exists = solar_system
+        exists = event_target:rox_worksite
+        solar_system = { is_same_value = event_target:rox_worksite rox_site = yes }
+    }
+    immediate = {
+        solar_system = {
+            create_starbase = { size = starbase_exd_0 owner = root.owner }
+            random_ship_in_system = {
+                limit = { is_ship_size = starbase_exd_0 owner = { is_same_value = root.owner } }
+                ship_event = { id = crisis.1300 }
+                ship_event = { id = crisis.1310 }
+            }
+        }
+        remove_fleet_flag = rox_travel
+    }
+}
+
+# In orbit only. Retain the assignment during a short combat interruption.
+fleet_event = {
+    id = roxsiege.12
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        OR = { has_fleet_flag = rox_order_lock has_fleet_flag = rox_passive rox_line_fleet = yes }
+    }
+    immediate = {
+        if = {
+            limit = { rox_lock_enabled = no }
+            if = {
+                limit = { OR = { has_fleet_flag = rox_order_lock has_fleet_flag = rox_passive } }
+                fleet_event = { id = roxsiege.14 }
+            }
+        }
+        else_if = {
+            limit = {
+                rox_line_fleet = yes
+                solar_system = {
+                    any_system_planet = {
+                        rox_colony = yes
+                        any_fleet_in_orbit = { is_same_value = root }
+                    }
+                }
+            }
+            solar_system = {
+                every_system_planet = {
+                    limit = {
+                        has_planet_flag = rox_pin@root
+                        NOT = { any_fleet_in_orbit = { is_same_value = root } }
+                    }
+                    remove_planet_flag = rox_pin@root
+                }
+                random_system_planet = {
+                    limit = { rox_colony = yes any_fleet_in_orbit = { is_same_value = root } }
+                    if = { limit = { has_planet_flag = rox_pin@root } remove_planet_flag = rox_pin@root }
+                    set_timed_planet_flag = { flag = rox_pin@root days = 45 }
+                }
+            }
+            if = {
+                limit = { NOT = { has_fleet_flag = rox_passive } }
+                set_fleet_flag = rox_passive
+                set_fleet_stance = passive
+            }
+            # Never clear a working orbit. Lock only after bombardment starts.
+            if = {
+                limit = {
+                    rox_bombing_here = yes
+                    is_in_combat = no
+                    is_disabled = no
+                    NOT = { has_fleet_flag = rox_order_lock }
+                }
+                set_fleet_flag = rox_order_lock
+                set_event_locked = yes
+            }
+            else_if = {
+                limit = { has_fleet_flag = rox_order_lock rox_bombing_here = no }
+                set_event_locked = no
+                remove_fleet_flag = rox_order_lock
+            }
+        }
+        else_if = {
+            limit = {
+                has_fleet_flag = rox_passive
+                rox_line_fleet = yes
+                solar_system = { any_system_planet = { rox_colony = yes has_planet_flag = rox_pin@root } }
+            }
+            solar_system = {
+                every_system_planet = {
+                    limit = { rox_colony = yes has_planet_flag = rox_pin@root }
+                    remove_planet_flag = rox_pin@root
+                    set_timed_planet_flag = { flag = rox_pin@root days = 45 }
+                }
+            }
+            if = {
+                limit = { has_fleet_flag = rox_order_lock }
+                set_event_locked = no
+                remove_fleet_flag = rox_order_lock
+                if = { limit = { has_fleet_flag = rox_course } remove_fleet_flag = rox_course }
+            }
+        }
+        else_if = {
+            limit = { OR = { has_fleet_flag = rox_passive has_fleet_flag = rox_order_lock } }
+            fleet_event = { id = roxsiege.14 }
+        }
+    }
+}
+
+# Runs before the planet loses its owner. Other colonies' fleets stay passive.
+carrier_event = {
+    id = roxsiege.13
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { carrier_is_type = planet exists = solar_system }
+    immediate = {
+        solar_system = {
+            every_fleet_in_system = {
+                limit = {
+                    has_fleet_flag = rox_passive
+                    root = { has_planet_flag = rox_pin@prev }
+                }
+                fleet_event = { id = roxsiege.14 }
+            }
+        }
+    }
+}
+
+fleet_event = {
+    id = roxsiege.14
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { OR = { has_fleet_flag = rox_passive has_fleet_flag = rox_order_lock } }
+    immediate = {
+        if = {
+            limit = { has_fleet_flag = rox_order_lock }
+            set_event_locked = no
+            remove_fleet_flag = rox_order_lock
+        }
+        if = { limit = { has_fleet_flag = rox_passive } remove_fleet_flag = rox_passive }
+        if = { limit = { has_fleet_flag = rox_course } remove_fleet_flag = rox_course }
+        if = {
+            limit = { exists = solar_system }
+            solar_system = {
+                every_system_planet = {
+                    limit = { has_planet_flag = rox_pin@root }
+                    remove_planet_flag = rox_pin@root
+                }
+            }
+        }
+        if = {
+            limit = { exists = owner owner = { rox_invader = yes } is_ship_class = shipclass_military }
+            set_fleet_stance = aggressive
+        }
+    }
+}
+
+# Re-enter only the same pinned local orbit, without waiting for a monthly AI decision.
+fleet_event = {
+    id = roxsiege.15
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { has_fleet_flag = rox_order_lock }
+    immediate = {
+        fleet_event = { id = roxsiege.12 }
+        if = {
+            limit = {
+                rox_lock_enabled = yes
+                rox_line_fleet = yes
+                has_fleet_flag = rox_passive
+                is_in_combat = no
+                is_disabled = no
+                solar_system = {
+                    any_system_planet = { rox_colony = yes has_planet_flag = rox_pin@root }
+                    NOT = { any_system_planet = { rox_colony = yes any_fleet_in_orbit = { is_same_value = root } } }
+                }
+            }
+            fleet_event = { id = roxsiege.11 }
+        }
+    }
+}

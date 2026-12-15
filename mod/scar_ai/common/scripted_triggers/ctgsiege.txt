@@ -1,0 +1,22 @@
+# All checks below are evaluated from a military fleet event.
+ctgsiege_enabled = { always = yes }
+ctgsiege_line = {
+ exists = owner
+ exists = controller
+ owner = { is_country_type = ai_empire }
+ controller = { is_same_value = root.owner }
+ is_mobile = yes
+ is_ship_class = shipclass_military
+ exists = solar_system
+}
+ctgsiege_colony = {
+ is_colony = yes
+ exists = owner
+ exists = controller
+ owner = { is_hostile = root.owner }
+ controller = { is_hostile = root.owner }
+ NOT = { has_planet_flag = exile_planet }
+}
+ctgsiege_local = {
+ solar_system = { any_system_planet = { ctgsiege_colony = yes } }
+}
