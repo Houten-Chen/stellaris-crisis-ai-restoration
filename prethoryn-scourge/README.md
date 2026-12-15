@@ -2,7 +2,7 @@
 
 **Stellaris 4.6.2 (9281) · Two independent experimental patches · Windows**
 
-[Module 2 — Fleet Hold](#module-2--ai-fixes-and-optimization) · [Download Fleet Hold](./PrethorynFleetHold-0.1.0.bat) · [Release locks before removal](#install-or-remove-fleet-hold)
+[Module 2 — Fleet Hold](#module-2--ai-fixes-and-optimization) · [Download Fleet Hold](./PrethorynFleetHold-0.1.1.bat) · [Release locks before removal](#install-or-remove-fleet-hold)
 
 [Download Prethoryn Colonies](./PrethorynColonies-0.1.0.bat) · [Colony patch installation](#installation-and-removal) · [Experimental evidence](#2-where-the-purge-path-fails)
 
@@ -13,7 +13,7 @@ A Prethoryn army can win an invasion, purge the last inhabitants and leave behin
 This part follows the invasion from the capture of a colony to the arrival of the next brood.
 
 1. **Colony conversion and reinforcement logic.** Restore the colony after a purge and explain how the original reinforcement events use the resulting territory.
-2. **AI fixes and optimization.** Hold military fleets in contested systems and choose between waiting and bombardment based on nearby transports.
+2. **AI fixes and optimization.** Hold military fleets in contested systems and choose between waiting and bombardment based on garrison strength and nearby transports.
 
 [Part I](../legacy-crises-common/README.md) covers automatic starbase construction. Its monthly recovery check needs a surviving colony. It cannot recover a world that has already lost its colony record.
 
@@ -215,11 +215,11 @@ Installation tests on script copies covered standalone use, integration with Par
 
 ## Module 2 — AI fixes and optimization
 
-**Prethoryn Fleet Hold 0.1.0 · Experimental · No in-game validation**
+**Prethoryn Fleet Hold 0.1.1 · Experimental · No in-game validation**
 
-[Download the standalone BAT](./PrethorynFleetHold-0.1.0.bat) · [Install or remove Fleet Hold](#install-or-remove-fleet-hold)
+[Download the standalone BAT](./PrethorynFleetHold-0.1.1.bat) · [Install or remove Fleet Hold](#install-or-remove-fleet-hold)
 
-A Scourge fleet can clear the main station before the army arrives. Leaving immediately can expose the transports. Continuing Armageddon bombardment can kill the last inhabitants before a landing. This patch gives nearby armies time to take the colony while keeping bombardment available when transports are far away.
+A Scourge fleet can clear the main station before the army arrives. Leaving immediately can expose the transports. Continuing Armageddon bombardment can kill the last inhabitants before a landing. Fleet Hold weakens strong garrisons before waiting for nearby armies. Without transport support, it continues the siege.
 
 **Scope.** This BAT works independently of Part I and Module 1. It changes local orders for mobile Scourge military fleets only. It does not issue orders to transports, change reinforcements, repair colonies or build starbases.
 
@@ -229,7 +229,7 @@ In `common/defines/00_defines.txt`, `SWARM_FULLY_CONQUER_SYSTEM = 1000` rewards 
 
 In `common/scripted_effects/prethoryn_fleet_effects.txt`, the vanguard and brood creation effects assign aggressive fleet stance and Armageddon bombardment. The vanilla stance in `common/bombardment_stances/00_bombardment_stances.txt` allows bombardment to continue after the defenders die and during ground combat. It permits the loss of the last pops. Fleet Hold changes when a fleet moves into orbit. It preserves the damage and population rules.
 
-### 2. The three-jump decision
+### 2. Target priority and the three-jump decision
 
 A target must be a colony with an owner and controller. The patch skips pre-FTL owners of type `primitive`, exile planets and colonies already owned or controlled by the Scourge in question. Natural worlds, habitats and inhabited ring segments all qualify. Once an invading army takes control, the fleet can move on without waiting for the purge to finish.
 
@@ -237,8 +237,13 @@ A target must be a colony with an owner and controller. The patch skips pre-FTL 
 | --- | --- |
 | No eligible colony remains | Release the fleet, restore aggressive stance and return control to the AI. |
 | Ground combat is underway on an eligible colony | Hold near the system star even if the transports have already landed. |
-| At least one controlled transport is in the same system or one to three hyperlane jumps away | Stop bombardment, move toward the system star and wait under a passive stance and order lock. |
-| Every transport is at least four jumps away, or none is located in a system | Stay in the system and use Armageddon bombardment against eligible colonies until conditions change. |
+| Any eligible colony has garrison strength above 200 | Bombard the weakest colony strictly above 200, regardless of transport distance. |
+| All eligible colonies are at or below 200 and a transport is within three jumps | Stop bombardment and wait near the star. |
+| All eligible colonies are at or below 200 and no transport is within three jumps | Continue bombardment against the weakest remaining colony. |
+
+Read the table from top to bottom. Ground combat takes precedence over target selection. The script reads `planet_garrison_strength`, which includes offensive and defensive armies on the colony owned by its current controller. The cutoff is a fixed policy. It does not measure the attacking army's strength.
+
+For example, if the garrisons are **180, 240 and 600**, start at 240. Once it falls to 200, switch to 600. If the 600 garrison instead drops to 220 while the first target is still at 240, switch to 220. Equal minima keep the current eligible target. The fleet waits for nearby transports only after every eligible garrison is at or below 200.
 
 The transport check asks whether **any** mobile `shipclass_transport` fleet controlled by the Scourge is within range. This answers the nearest-distance question without sorting fleets. The same system counts as zero. The remaining range uses the vanilla distance syntax illustrated by `events/an4_events.txt`.
 
@@ -255,13 +260,19 @@ The three-jump radius is a coordination rule introduced by this patch. It exclud
 
 ### 3. Reassessment and limitations
 
-Entry and post-battle events start a local check. The monthly pulse picks up ongoing saves and interrupted checks. Active fleets reassess every three game days. Combat and disabled ships defer new movement orders. The script uses `set_event_locked` to resist strategic reassignment and changes orders when the local situation changes. A transport crossing from four jumps to three can interrupt bombardment. If it moves away or is destroyed, bombardment can resume.
+Entry and post-battle events start a local check. A monthly pulse discovers existing fleets and recovers interrupted checks. Every three game days, active fleets reassess the system, including while approaching a planet or bombarding it. The cutoff can be crossed between checks, so a garrison may fall below 200 before the fleet reacts. Space combat and disabled fleets defer new movement orders.
 
-**A nearby transport may be heading elsewhere.** The check does not estimate travel time, confirm a landing order, compare army strength or detect a blocked route. A transport that stays nearby without landing can keep the military fleet waiting indefinitely. Ground combat on one eligible world also pauses bombardment across the system. These are deliberate limits of this first version. The three-jump behavior and order locks have not been tested in a live game.
+Waiting and bombardment share **one fleet order lock**. When the destination or mode changes, the script releases its lock, clears the old route and target marker, assigns the new destination, then sets passive stance and locks again in the same event chain. A continuing bombardment keeps its orbit. When the last target disappears or release mode is enabled, the script clears both modes, releases the lock and restores aggressive stance for Scourge fleets.
+
+**Limitations.** A nearby transport may be heading elsewhere or unable to reach the system. It can keep the fleet waiting indefinitely once garrisons are weak enough. Ground combat on one eligible world pauses bombardment across the system. Several fleets can converge on the same weakest target.
+
+**Test scope.** Script-level simulations covered 4,096 four-step sequences and additional checks for the exact cutoff, ties, loss of a target, orbit retention and release during combat. Installer tests covered standalone installation, upgrade, repeat installation, release mode and file restoration. The simulations model script conditions and actions. They cannot establish how the game engine executes the orders or evaluates the ranking in play.
 
 ### Install or remove Fleet Hold
 
-1. Close Stellaris and keep a separate save. Download [PrethorynFleetHold-0.1.0.bat](./PrethorynFleetHold-0.1.0.bat) using **Download raw file**. Place it beside `stellaris.exe` and select **1**. Keep the BAT and its `PSH-010-*` backups.
+To upgrade from 0.1.0, close the game and select **1** in the new BAT. Keep the original `PSH-010-*` backups. The new version uses the same files and can release existing holds.
+
+1. Close Stellaris and keep a separate save. Download [PrethorynFleetHold-0.1.1.bat](./PrethorynFleetHold-0.1.1.bat) using **Download raw file**. Place it beside `stellaris.exe` and select **1**. Keep the BAT and its `PSH-010-*` backups.
 2. **Before removing the patch**, close Stellaris and select **4** to disable the hold logic. Load each affected campaign you intend to continue, advance at least 35 game days, save and exit. This gives pending events and the monthly pulse time to release the locks.
 3. Select **2** to restore the files. Loading a save with active locks after removing the event scripts can leave fleets locked. Keep an untouched save from before installation.
 

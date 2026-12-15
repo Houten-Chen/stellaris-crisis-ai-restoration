@@ -1,5 +1,9 @@
 # Changelog
 
+## Prethoryn Fleet Hold 0.1.1
+
+Reassess every three days and prioritize the lowest garrison strength strictly above 200. Keep the current target on ties. When all targets reach 200 or less, wait for nearby transports or continue local bombardment if none are close. Waiting, retargeting and release now share one lock and cleanup routine. Upgrade directly from 0.1.0 using the existing backups. Experimental, without in-game validation.
+
 ## Prethoryn Fleet Hold 0.1.0
 
 Add a standalone [Scourge fleet AI patch](prethoryn-scourge/README.md#module-2--ai-fixes-and-optimization). Check transport proximity every three days during a hold. Wait at zero to three jumps or during ground combat. Otherwise bombard eligible colonies locally. Release fleet locks with option **4** before restoring files. Experimental, with no in-game validation.
