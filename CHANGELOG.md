@@ -1,5 +1,9 @@
 # Changelog
 
+## Prethoryn Fleet Hold 0.1.0
+
+Add a standalone [Scourge fleet AI patch](prethoryn-scourge/README.md#module-2--ai-fixes-and-optimization). Check transport proximity every three days during a hold. Wait at zero to three jumps or during ground combat. Otherwise bombard eligible colonies locally. Release fleet locks with option **4** before restoring files. Experimental, with no in-game validation.
+
 ## Prethoryn Colonies 0.1.0
 
 Save the invading controller before infestation and defer colony ownership until three days after the class change. Recover direct-to-zero losses only when colony destruction and a purge coincide on the same planet. Run the installed construction logic after a valid takeover. See [Part II](prethoryn-scourge/README.md) for experiments, limitations and installation order.

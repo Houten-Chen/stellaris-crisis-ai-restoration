@@ -1,17 +1,19 @@
 # Part II — The Prethoryn Scourge
 
-**Stellaris 4.6.2 (9281) · Experimental patch 0.1.0 · Windows**
+**Stellaris 4.6.2 (9281) · Two independent experimental patches · Windows**
 
-[Download Prethoryn Colonies](./PrethorynColonies-0.1.0.bat) · [Installation and removal](#installation-and-removal) · [Experimental evidence](#2-where-the-purge-path-fails)
+[Module 2 — Fleet Hold](#module-2--ai-fixes-and-optimization) · [Download Fleet Hold](./PrethorynFleetHold-0.1.0.bat) · [Release locks before removal](#install-or-remove-fleet-hold)
 
-**Standalone scope.** Prethoryn Colonies installs directly on vanilla Stellaris and fixes only the purge conversion defects in Module 1. No other BAT is required. It runs the existing construction check after the colony is valid and keeps the installed construction rules. It includes neither Part I's starbase fixes nor any reinforcement or fleet AI changes. See the [project-wide patch policy](../README.md#standalone-patch-policy).
+[Download Prethoryn Colonies](./PrethorynColonies-0.1.0.bat) · [Colony patch installation](#installation-and-removal) · [Experimental evidence](#2-where-the-purge-path-fails)
+
+**Module 1 scope.** Prethoryn Colonies installs directly on vanilla Stellaris and fixes only the purge conversion defects in Module 1. No other BAT is required. It runs the existing construction check after the colony is valid and keeps the installed construction rules. It includes neither Part I's starbase fixes nor any reinforcement or fleet AI changes. See the [project-wide patch policy](../README.md#standalone-patch-policy).
 
 A Prethoryn army can win an invasion, purge the last inhabitants and leave behind a planet labelled *Infested World* that has no colony to open or bombard. The distinction matters for the rest of the invasion. The Scourge needs an owned planet to qualify for regular fleet reinforcements, even though the fleets themselves appear at starbases.
 
 This part follows the invasion from the capture of a colony to the arrival of the next brood.
 
 1. **Colony conversion and reinforcement logic.** Restore the colony after a purge and explain how the original reinforcement events use the resulting territory.
-2. **AI fixes and optimization.** Examine how the Scourge uses its fleets, transports, infestors and constructors. Changes to reinforcement policy belong in this module.
+2. **AI fixes and optimization.** Hold military fleets in contested systems and choose between waiting and bombardment based on nearby transports.
 
 [Part I](../legacy-crises-common/README.md) covers automatic starbase construction. Its monthly recovery check needs a surviving colony. It cannot recover a world that has already lost its colony record.
 
@@ -213,4 +215,54 @@ Installation tests on script copies covered standalone use, integration with Par
 
 ## Module 2 — AI fixes and optimization
 
-Reserved for reinforcement policy, fleet orders and coordination between military fleets, transports, infestors and constructors.
+**Prethoryn Fleet Hold 0.1.0 · Experimental · No in-game validation**
+
+[Download the standalone BAT](./PrethorynFleetHold-0.1.0.bat) · [Install or remove Fleet Hold](#install-or-remove-fleet-hold)
+
+A Scourge fleet can clear the main station before the army arrives. Leaving immediately can expose the transports. Continuing Armageddon bombardment can kill the last inhabitants before a landing. This patch gives nearby armies time to take the colony while keeping bombardment available when transports are far away.
+
+**Scope.** This BAT works independently of Part I and Module 1. It changes local orders for mobile Scourge military fleets only. It does not issue orders to transports, change reinforcements, repair colonies or build starbases.
+
+### 1. What the vanilla scripts control
+
+In `common/defines/00_defines.txt`, `SWARM_FULLY_CONQUER_SYSTEM = 1000` rewards finishing a partially conquered system. The vanilla comment specifically mentions systems with multiple colonies where the main station has fallen. A scoring bonus alone does not require a fleet to stay. The separate `SWARM_INVASION_PLANNING_DEPTH = 5` controls the invasion search horizon. Both values remain unchanged.
+
+In `common/scripted_effects/prethoryn_fleet_effects.txt`, the vanguard and brood creation effects assign aggressive fleet stance and Armageddon bombardment. The vanilla stance in `common/bombardment_stances/00_bombardment_stances.txt` allows bombardment to continue after the defenders die and during ground combat. It permits the loss of the last pops. Fleet Hold changes when a fleet moves into orbit. It preserves the damage and population rules.
+
+### 2. The three-jump decision
+
+A target must be a colony with an owner and controller. The patch skips pre-FTL owners of type `primitive`, exile planets and colonies already owned or controlled by the Scourge in question. Natural worlds, habitats and inhabited ring segments all qualify. Once an invading army takes control, the fleet can move on without waiting for the purge to finish.
+
+| Local situation | Intended order |
+| --- | --- |
+| No eligible colony remains | Release the fleet, restore aggressive stance and return control to the AI. |
+| Ground combat is underway on an eligible colony | Hold near the system star even if the transports have already landed. |
+| At least one controlled transport is in the same system or one to three hyperlane jumps away | Stop bombardment, move toward the system star and wait under a passive stance and order lock. |
+| Every transport is at least four jumps away, or none is located in a system | Stay in the system and use Armageddon bombardment against eligible colonies until conditions change. |
+
+The transport check asks whether **any** mobile `shipclass_transport` fleet controlled by the Scourge is within range. This answers the nearest-distance question without sorting fleets. The same system counts as zero. The remaining range uses the vanilla distance syntax illustrated by `events/an4_events.txt`.
+
+```text
+distance = {
+    source = event_target:pshold_here
+    use_bypasses = no
+    min_jumps = 1
+    max_jumps = 3
+}
+```
+
+The three-jump radius is a coordination rule introduced by this patch. It excludes shortcuts such as wormholes and gateways. The waiting point is the system star, which may be offset from the geometric center in multiple-star systems.
+
+### 3. Reassessment and limitations
+
+Entry and post-battle events start a local check. The monthly pulse picks up ongoing saves and interrupted checks. Active fleets reassess every three game days. Combat and disabled ships defer new movement orders. The script uses `set_event_locked` to resist strategic reassignment and changes orders when the local situation changes. A transport crossing from four jumps to three can interrupt bombardment. If it moves away or is destroyed, bombardment can resume.
+
+**A nearby transport may be heading elsewhere.** The check does not estimate travel time, confirm a landing order, compare army strength or detect a blocked route. A transport that stays nearby without landing can keep the military fleet waiting indefinitely. Ground combat on one eligible world also pauses bombardment across the system. These are deliberate limits of this first version. The three-jump behavior and order locks have not been tested in a live game.
+
+### Install or remove Fleet Hold
+
+1. Close Stellaris and keep a separate save. Download [PrethorynFleetHold-0.1.0.bat](./PrethorynFleetHold-0.1.0.bat) using **Download raw file**. Place it beside `stellaris.exe` and select **1**. Keep the BAT and its `PSH-010-*` backups.
+2. **Before removing the patch**, close Stellaris and select **4** to disable the hold logic. Load each affected campaign you intend to continue, advance at least 35 game days, save and exit. This gives pending events and the monthly pulse time to release the locks.
+3. Select **2** to restore the files. Loading a save with active locks after removing the event scripts can leave fleets locked. Keep an untouched save from before installation.
+
+The BAT writes three dedicated files named `pshold.txt` under `events`, `common/on_actions` and `common/scripted_triggers`. It changes the checksum and does not edit save files or replace vanilla scripts. No installation order is required relative to the other two project patches.

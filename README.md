@@ -10,8 +10,9 @@ This unofficial project investigates how the Prethoryn Scourge, the Contingency 
 | --- | --- | --- |
 | Automatic starbase construction after conquest | [Legacy Crisis Starbases](legacy-crises-common/README.md) | Scourge colony conversion, reinforcement schedules and fleet orders |
 | Scourge colony loss during purges | [Prethoryn Colonies](prethoryn-scourge/README.md) | Vanilla starbase eligibility rules, reinforcement schedules and fleet orders |
+| Scourge military fleets leaving before a landing or bombarding while armies approach | [Prethoryn Fleet Hold](prethoryn-scourge/README.md#module-2--ai-fixes-and-optimization) | Transport orders, colony conversion, reinforcement schedules and starbase rules |
 
-**Optional combined use.** Both current BATs edit `crisis.202`. If you want both fixes, install Legacy Crisis Starbases first and Prethoryn Colonies second. Restore in reverse order. This order matters only when using both. See the [installation instructions](prethoryn-scourge/README.md#installation-and-removal).
+**Optional combined use.** Fleet Hold uses separate files and can be installed independently in any order. Legacy Crisis Starbases and Prethoryn Colonies both edit `crisis.202`. If you want both fixes, install Legacy Crisis Starbases first and Prethoryn Colonies second. Restore in reverse order. This order matters only when using both. See the [installation instructions](prethoryn-scourge/README.md#installation-and-removal).
 
 Any future integrated installer will be published separately at the end of the project. No integrated installer is included here.
 
@@ -19,7 +20,7 @@ Any future integrated installer will be published separately at the end of the p
 
 [Read the report](legacy-crises-common/README.md) · [Download Legacy Crisis Starbases 0.1.2](legacy-crises-common/LegacyCrisisStarbases-0.1.2.bat) · [Installer checks](legacy-crises-common/README.md#installer-checks)
 
-The current experimental patch targets **Stellaris 4.6.2 (9281) on Windows**. It changes when a crisis can build a station after conquest. In systems with fully converted Scourge or Contingency colonies, the patch can replace **any tier of foreign main station** once hostile mobile fleets and other blockers clear. It checks at conversion and monthly thereafter. Fleet orders, bombardment stances and portal reinforcements remain under vanilla control. Fleet AI changes are planned for a separate part of the project.
+The current experimental patch targets **Stellaris 4.6.2 (9281) on Windows**. It changes when a crisis can build a station after conquest. In systems with fully converted Scourge or Contingency colonies, the patch can replace **any tier of foreign main station** once hostile mobile fleets and other blockers clear. It checks at conversion and monthly thereafter. Fleet orders, bombardment stances and portal reinforcements remain under vanilla control.
 
 Read the [installation and removal instructions](legacy-crises-common/README.md#installation-and-removal) before applying the patch. It edits game files and changes the checksum. Keep a separate save.
 
@@ -28,6 +29,10 @@ Read the [installation and removal instructions](legacy-crises-common/README.md#
 [Read the investigation](prethoryn-scourge/README.md) · [Download Prethoryn Colonies 0.1.0](prethoryn-scourge/PrethorynColonies-0.1.0.bat) · [Installation order](prethoryn-scourge/README.md#installation-and-removal)
 
 Module 1 repairs colony loss during purges, including the case where the final population group disappears before the purge callback. It preserves vanilla reinforcement schedules. Part I is optional.
+
+[Download Prethoryn Fleet Hold 0.1.0](prethoryn-scourge/PrethorynFleetHold-0.1.0.bat) · [Module 2 report](prethoryn-scourge/README.md#module-2--ai-fixes-and-optimization) · [Release locks before removal](prethoryn-scourge/README.md#install-or-remove-fleet-hold)
+
+Module 2 is a standalone, **experimental AI change without in-game validation**. Military fleets wait near the star when a transport is within three hyperlane jumps or ground combat is underway. Otherwise they stay and bombard eligible colonies.
 
 ## Project notes
 
