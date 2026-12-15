@@ -1,5 +1,9 @@
 # Changelog
 
+## Extradimensional Supply and Extradimensional Fleet AI 0.1.0
+
+Publish [Part IV](unbidden/README.md) in two independent modules for the Unbidden, Aberrant and Vehement. Supply repairs portal identification, recurring waves and constructor replacement. Fleet AI handles local sieges, bombardment locks and idle construction. Automatic station placement after conquest stays in Part I. Release Module 2 locks before removal.
+
 ## Contingency Fleet Hold 0.1.0
 
 Add [Part III](contingency/README.md) as one standalone patch. Hold fleet orders through bombardment and remove the country-wide army-count delay in `crisis.2052`. Preserve Ghost Signal intervals, bombardment retries and engine-controlled landings. Experimental, without in-game validation.

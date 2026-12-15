@@ -12,8 +12,10 @@ This unofficial project investigates how the Prethoryn Scourge, the Contingency 
 | Scourge colony loss during purges | [Prethoryn Colonies](prethoryn-scourge/README.md) | Vanilla starbase eligibility rules, reinforcement schedules and fleet orders |
 | Scourge military fleets leaving before a landing or bombarding while armies approach | [Prethoryn Fleet Hold](prethoryn-scourge/README.md#module-2--ai-fixes-and-optimization) | Transport orders, colony conversion, reinforcement schedules and starbase rules |
 | Contingency fleets leaving hostile colonies and hubs delaying army waves above 140 armies | [Contingency Fleet Hold](contingency/README.md) | Transport orders, bombardment damage, starbase rules and fleet reinforcement timers |
+| A surviving extradimensional portal stops supplying fleets or constructors | [Extradimensional Supply](unbidden/README.md#module-1--bug-fixes) | Fleet orders, constructor travel and automatic station placement |
+| Extradimensional fleets abandon bombardment or constructors sit idle | [Extradimensional Fleet AI](unbidden/README.md#module-2--ai-fixes-and-optimization) | Portal lookup, reinforcement schedules and automatic placement after conquest |
 
-**Optional combined use.** Prethoryn Fleet Hold uses separate files and can be installed independently in any order. Legacy Crisis Starbases and Prethoryn Colonies both edit `crisis.202`. If you want both fixes, install Legacy Crisis Starbases first and Prethoryn Colonies second. Restore in reverse order. Contingency Fleet Hold also shares a file with Legacy Crisis Starbases. Install the shared patch first and restore it last when combining patches. See the [installation instructions](prethoryn-scourge/README.md#installation-and-removal).
+**Optional combined use.** Prethoryn Fleet Hold uses separate files and can be installed independently in any order. Legacy Crisis Starbases and Prethoryn Colonies both edit `crisis.202`. If you want both fixes, install Legacy Crisis Starbases first and Prethoryn Colonies second. Restore in reverse order. Contingency Fleet Hold and Extradimensional Supply each share a different event file with Legacy Crisis Starbases. Install the shared patch first and restore it last when combining patches. See the [installation instructions](prethoryn-scourge/README.md#installation-and-removal).
 
 Any future integrated installer will be published separately at the end of the project. No integrated installer is included here.
 
@@ -40,6 +42,15 @@ Module 2 is a standalone, **experimental AI change without in-game validation**.
 [Read the report](contingency/README.md) · [Download Contingency Fleet Hold 0.1.0](contingency/ContingencyFleetHold-0.1.0.bat) · [Release locks before removal](contingency/README.md#installation-and-removal)
 
 This standalone experimental patch keeps military fleets on hostile colonies until destruction or takeover. Sterilization Hubs retain their normal army schedules above 140 robotic assault armies. Idle transports can accumulate. No in-game validation yet.
+
+## Part IV — The Unbidden, Aberrant and Vehement
+
+[Read the report](unbidden/README.md) · [Installation and removal](unbidden/README.md#installation-and-removal)
+
+- [Module 1 — Extradimensional Supply 0.1.0](unbidden/ExtradimensionalSupply-0.1.0.bat) repairs protected portal lookup, faction-specific waves, interrupted timers and constructor replacement.
+- [Module 2 — Extradimensional Fleet AI 0.1.0](unbidden/ExtradimensionalFleetAI-0.1.0.bat) keeps fleets on local bombardment targets and sends idle constructors to eligible frontier systems. Release fleet locks before removal.
+
+Both experimental patches cover all three factions and work independently. When combining Module 1 with Part I, install Part I first and remove it last.
 
 ## Project notes
 
