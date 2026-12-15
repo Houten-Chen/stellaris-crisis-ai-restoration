@@ -1,62 +1,71 @@
 # Stellaris Crisis AI Restoration
 
-This unofficial project investigates how the Prethoryn Scourge, the Contingency and the three extradimensional factions expand in Stellaris. It is unaffiliated with Paradox Interactive.
+An unofficial investigation of the Prethoryn Scourge, the Contingency and all three extradimensional factions. Each report connects observed behavior to vanilla events and explains the proposed changes. This project is unaffiliated with Paradox Interactive.
 
-## Standalone patch policy
+**[Download the all-in-one BAT · 0.1.0](https://github.com/Houten-Chen/stellaris-crisis-ai-restoration/raw/refs/heads/main/StellarisCrisisAIRestoration-0.1.0.bat)** · [Inspect the installer](StellarisCrisisAIRestoration-0.1.0.bat) · [Choose individual patches](#choose-individual-patches) · [Review the evidence](#review-the-evidence)
 
-**Every BAT published in a chapter or module is a standalone patch.** Each applies directly to the supported vanilla game and fixes only the bugs described in its own section. No earlier chapter, installer or test build is required. Chapter numbers indicate reading order only. This policy also applies to future chapters.
+**Windows · Stellaris 4.6.2 (9281) · Experimental · Changes the checksum**
 
-| If you want to fix… | Install only | What stays unchanged |
+Choose one installation route. The all-in-one BAT contains the six patches below and runs offline. For a narrower change, download only the standalone BATs you want. Every standalone patch works directly on vanilla Stellaris. No other chapter is required.
+
+## Choose individual patches
+
+| Part | What you want to change | Standalone BAT | Report |
+| --- | --- | --- | --- |
+| I · All three crises | Restore automatic station construction after conquest and monthly recovery in eligible Scourge and Contingency colony systems. | [Legacy Crisis Starbases 0.1.2](https://github.com/Houten-Chen/stellaris-crisis-ai-restoration/raw/refs/heads/main/legacy-crises-common/LegacyCrisisStarbases-0.1.2.bat) | [Starbase rules](legacy-crises-common/README.md) |
+| II.1 · Prethoryn | Preserve infested colonies through the final purge and return them to the vanilla colony count used by reinforcements. | [Prethoryn Colonies 0.1.0](https://github.com/Houten-Chen/stellaris-crisis-ai-restoration/raw/refs/heads/main/prethoryn-scourge/PrethorynColonies-0.1.0.bat) | [Colony conversion](prethoryn-scourge/README.md#module-1--colony-conversion-and-reinforcement-logic) |
+| II.2 · Prethoryn | Coordinate bombardment with transports within three jumps. Without nearby transports, finish one colony at a time. | [Prethoryn Fleet Hold 0.1.2](https://github.com/Houten-Chen/stellaris-crisis-ai-restoration/raw/refs/heads/main/prethoryn-scourge/PrethorynFleetHold-0.1.2.bat) | [Fleet decisions](prethoryn-scourge/README.md#module-2--ai-fixes-and-optimization) |
+| III · Contingency | Keep fleets on hostile colonies and allow hubs to schedule army waves above 140 robotic assault armies. | [Contingency Fleet Hold 0.1.0](https://github.com/Houten-Chen/stellaris-crisis-ai-restoration/raw/refs/heads/main/contingency/ContingencyFleetHold-0.1.0.bat) | [Sieges and army supply](contingency/README.md) |
+| IV.1 · Unbidden, Aberrant, Vehement | Restore protected portal lookup, faction-specific reinforcements, interrupted timers and replacement constructors. | [Extradimensional Supply 0.1.0](https://github.com/Houten-Chen/stellaris-crisis-ai-restoration/raw/refs/heads/main/unbidden/ExtradimensionalSupply-0.1.0.bat) | [Portal and supply bugs](unbidden/README.md#module-1--bug-fixes) |
+| IV.2 · Unbidden, Aberrant, Vehement | Keep fleets in orbit through bombardment and send idle constructors to eligible frontier systems. | [Extradimensional Fleet AI 0.1.0](https://github.com/Houten-Chen/stellaris-crisis-ai-restoration/raw/refs/heads/main/unbidden/ExtradimensionalFleetAI-0.1.0.bat) | [Fleet and constructor AI](unbidden/README.md#module-2--ai-fixes-and-optimization) |
+
+**For players who prefer vanilla fleet decisions**, Parts I, II.1 and IV.1 can be used without any fleet locks. Part III bundles its siege behavior and army scheduling change in a single patch.
+
+## Install the all-in-one patch
+
+1. Close Stellaris and keep a separate copy of any campaign you plan to continue. The installer changes game scripts and never edits or backs up saves.
+2. Download [StellarisCrisisAIRestoration-0.1.0.bat](https://github.com/Houten-Chen/stellaris-crisis-ai-restoration/raw/refs/heads/main/StellarisCrisisAIRestoration-0.1.0.bat) and place it beside `stellaris.exe`. You only need this file.
+3. Run the BAT. Choose **3** for an optional read-only check, or **1** to install everything. Keep the BAT and all `SCAR-010-*` backup and marker files together in the game folder.
+
+| Choice | What it does |
+| --- | --- |
+| **1 — Install all** | Prepare all six modules in memory, back up existing files and mark newly added files. Repeating installation keeps the first backups. |
+| **3 — Check only** | Match the required script blocks and prepare the outputs without writing files. This cannot verify in-game AI behavior. |
+| **4 — Release fleet locks** | Switch off the three fleet lock mechanisms. Other changes remain installed until restoration. |
+| **2 — Restore files** | Restore pre-installation files and remove scripts added by this BAT. Use after releasing locks. |
+
+The installer checks the script blocks it needs. It does not require a specific executable version or file hash. A missing required block stops installation before writing. If a file write fails, the installer attempts to roll back that run. A successful check on another game version does not establish compatibility.
+
+### Remove the all-in-one patch
+
+**Release fleet locks before restoring files.** Close the game and run **4**. Load each affected campaign you intend to continue, advance at least **35 game days**, save and exit. Then run **2**. Removing event scripts while a fleet remains locked can strand it. File restoration cannot undo ships spawned, colonies lost or other changes already recorded in a save.
+
+### Combine standalone patches or switch installation routes
+
+- If using Part I with any other standalone patch, install Part I first and restore it last. The other five can be installed in any order relative to one another. Keep each installer and its backups.
+- To remove standalone fleet patches, run **4** in each installed fleet BAT (II.2, III, IV.2), advance and save each campaign as described above, then use **2** in reverse installation order. Parts I, II.1 and IV.1 have no fleet locks.
+- To switch between standalone and all-in-one installations, remove the current set first. Stacking the two routes can leave overlapping backups. Restoring an old backup also overwrites later edits to that file, including game updates.
+
+## Review the evidence
+
+For a script review or bug report, start with the linked chapter and compare the cited events against an unmodified installation. The BATs are readable batch and PowerShell source. The integrated installer labels each module with its standalone filename.
+
+| Area | Vanilla entry points | What to check |
 | --- | --- | --- |
-| Automatic starbase construction after conquest | [Legacy Crisis Starbases](legacy-crises-common/README.md) | Scourge colony conversion, reinforcement schedules and fleet orders |
-| Scourge colony loss during purges | [Prethoryn Colonies](prethoryn-scourge/README.md) | Vanilla starbase eligibility rules, reinforcement schedules and fleet orders |
-| Scourge military fleets leaving before a landing or bombarding while armies approach | [Prethoryn Fleet Hold](prethoryn-scourge/README.md#module-2--ai-fixes-and-optimization) | Transport orders, colony conversion, reinforcement schedules and starbase rules |
-| Contingency fleets leaving hostile colonies and hubs delaying army waves above 140 armies | [Contingency Fleet Hold](contingency/README.md) | Transport orders, bombardment damage, starbase rules and fleet reinforcement timers |
-| A surviving extradimensional portal stops supplying fleets or constructors | [Extradimensional Supply](unbidden/README.md#module-1--bug-fixes) | Fleet orders, constructor travel and automatic station placement |
-| Extradimensional fleets abandon bombardment or constructors sit idle | [Extradimensional Fleet AI](unbidden/README.md#module-2--ai-fixes-and-optimization) | Portal lookup, reinforcement schedules and automatic placement after conquest |
+| [Station handoff](legacy-crises-common/README.md) | `crisis.265/266`, `1320/1321`, `2610/2611` | Compare colony and station ownership at destruction and after the delayed callback. |
+| [Prethoryn conversion](prethoryn-scourge/README.md) | `on_pop_purged`, `crisis.202`, `crisis.215` | Follow the last pop group, owner, colony status and recount through conversion. |
+| [Contingency](contingency/README.md) | `crisis.2041/2044`, `2052/2053` | Separate occupation from conversion. Compare army scheduling at 140 and 141 assault armies. |
+| [Extradimensional supply](unbidden/README.md) | `crisis.1260`, `1265–1267`, `1300/1301` | Compare portal identity with territorial control and trace the next scheduled wave for each faction. |
 
-**Optional combined use.** Prethoryn Fleet Hold uses separate files and can be installed independently in any order. Legacy Crisis Starbases and Prethoryn Colonies both edit `crisis.202`. If you want both fixes, install Legacy Crisis Starbases first and Prethoryn Colonies second. Restore in reverse order. Contingency Fleet Hold and Extradimensional Supply each share a different event file with Legacy Crisis Starbases. Install the shared patch first and restore it last when combining patches. See the [installation instructions](prethoryn-scourge/README.md#installation-and-removal).
+**Design choices.** Fleet locks, the Scourge's three-jump and 200-strength rules, and removal of the Contingency army delay are gameplay changes. Nearby transports may never land, and unused Contingency transports can accumulate. The individual reports distinguish observations, inferred intent and proposed behavior.
 
-Any future integrated installer will be published separately at the end of the project. No integrated installer is included here.
-
-## Part I — Shared starbase construction
-
-[Read the report](legacy-crises-common/README.md) · [Download Legacy Crisis Starbases 0.1.2](legacy-crises-common/LegacyCrisisStarbases-0.1.2.bat) · [Installer checks](legacy-crises-common/README.md#installer-checks)
-
-The current experimental patch targets **Stellaris 4.6.2 (9281) on Windows**. It changes when a crisis can build a station after conquest. In systems with fully converted Scourge or Contingency colonies, the patch can replace **any tier of foreign main station** once hostile mobile fleets and other blockers clear. It checks at conversion and monthly thereafter. Fleet orders, bombardment stances and portal reinforcements remain under vanilla control.
-
-Read the [installation and removal instructions](legacy-crises-common/README.md#installation-and-removal) before applying the patch. It edits game files and changes the checksum. Keep a separate save.
-
-## Part II — The Prethoryn Scourge
-
-[Read the investigation](prethoryn-scourge/README.md) · [Download Prethoryn Colonies 0.1.0](prethoryn-scourge/PrethorynColonies-0.1.0.bat) · [Installation order](prethoryn-scourge/README.md#installation-and-removal)
-
-Module 1 repairs colony loss during purges, including the case where the final population group disappears before the purge callback. It preserves vanilla reinforcement schedules. Part I is optional.
-
-[Download Prethoryn Fleet Hold 0.1.2](prethoryn-scourge/PrethorynFleetHold-0.1.2.bat) · [Module 2 report](prethoryn-scourge/README.md#module-2--ai-fixes-and-optimization) · [Release locks before removal](prethoryn-scourge/README.md#install-or-remove-fleet-hold)
-
-Module 2 is a standalone, **experimental AI change without in-game validation**. With transports within three jumps, fleets prioritize the weakest garrison above 200 and wait when none exceed 200. Without nearby transports, they finish one colony at a time regardless of garrison strength. Ground combat takes priority and pauses bombardment.
-
-## Part III — The Contingency
-
-[Read the report](contingency/README.md) · [Download Contingency Fleet Hold 0.1.0](contingency/ContingencyFleetHold-0.1.0.bat) · [Release locks before removal](contingency/README.md#installation-and-removal)
-
-This standalone experimental patch keeps military fleets on hostile colonies until destruction or takeover. Sterilization Hubs retain their normal army schedules above 140 robotic assault armies. Idle transports can accumulate. No in-game validation yet.
-
-## Part IV — The Unbidden, Aberrant and Vehement
-
-[Read the report](unbidden/README.md) · [Installation and removal](unbidden/README.md#installation-and-removal)
-
-- [Module 1 — Extradimensional Supply 0.1.0](unbidden/ExtradimensionalSupply-0.1.0.bat) repairs protected portal lookup, faction-specific waves, interrupted timers and constructor replacement.
-- [Module 2 — Extradimensional Fleet AI 0.1.0](unbidden/ExtradimensionalFleetAI-0.1.0.bat) keeps fleets on local bombardment targets and sends idle constructors to eligible frontier systems. Release fleet locks before removal.
-
-Both experimental patches cover all three factions and work independently. When combining Module 1 with Part I, install Part I first and remove it last.
+**Test status.** On a vanilla script copy and a modified fixture, the integrated BAT produced the same 21 script files byte for byte as the six standalone installers. Tests covered read-only checks, repeat installation, release switches, restoration, missing code and a simulated write failure. Selected earlier behaviors were observed in play. The integrated release has not been validated in a live campaign.
 
 ## Project notes
 
-- [Roadmap](docs/roadmap.md)
+- [Change history](CHANGELOG.md)
+- [Investigation roadmap](docs/roadmap.md)
 - [Historical investigation notes](docs/analysis.md)
 - [Earlier test observations](docs/testing.md)
-- [Change history](CHANGELOG.md)
 
-Earlier fleet experiments drew on [Aggressive Crisis Engine](https://github.com/Stellaris-Unification-Project/Aggressive_Crisis_Engine/tree/ebf092e). Their results do not establish how the current starbase patch performs in game.
+Earlier fleet experiments drew on [Aggressive Crisis Engine](https://github.com/Stellaris-Unification-Project/Aggressive_Crisis_Engine/tree/ebf092e).

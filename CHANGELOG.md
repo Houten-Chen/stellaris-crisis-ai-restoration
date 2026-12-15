@@ -1,5 +1,9 @@
 # Changelog
 
+## Stellaris Crisis AI Restoration 0.1.0 — All-in-one installer
+
+Add [one offline installer](StellarisCrisisAIRestoration-0.1.0.bat) for all six standalone patches. It prepares the changes together, maintains one set of backups and releases all three fleet locks in a single operation. The [project index](README.md) lists individual downloads, reports, installation order and removal steps. Standalone installers are unchanged.
+
 ## Extradimensional Supply and Extradimensional Fleet AI 0.1.0
 
 Publish [Part IV](unbidden/README.md) in two independent modules for the Unbidden, Aberrant and Vehement. Supply repairs portal identification, recurring waves and constructor replacement. Fleet AI handles local sieges, bombardment locks and idle construction. Automatic station placement after conquest stays in Part I. Release Module 2 locks before removal.
