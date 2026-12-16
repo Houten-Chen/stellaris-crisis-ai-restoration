@@ -6,3 +6,6 @@ Experimental. Ported from tested installer outputs. Mod loading has not yet been
 
 Source and reports
 https://github.com/Houten-Chen/stellaris-crisis-ai-restoration/tree/main/mod
+
+
+0.1.1: Completes cleanup of obsolete siege movement/orbit actions and adds a guarded, once-per-fleet idle recovery check for existing saves. Applies to all three extradimensional factions. Restart the game after updating. Live engine validation of this update is pending.

@@ -1,5 +1,9 @@
 # Changelog
 
+## Extradimensional Fleet AI / AI Changes / integrated installer 0.1.1
+
+Clear stale movement and orbit actions when a siege assignment ends; preserve healthy bombardment and unrelated fleet targets. Defer cleanup during combat and guard teardown callbacks. Add a two-check, once-per-fleet idle recovery path for existing saves. Keep event IDs and installer backup namespaces for direct upgrades. Update the independent Fleet AI BAT, AI mod sources/ZIP, integrated BAT and reports together. Bug Fixes remains 0.1.0. Script-model and installer tests passed; live engine validation remains pending.
+
 ## Workshop mod packages 0.1.0
 
 Add two independent [mod packages](mod/README.md): Bug Fixes (Parts I, II.1, IV.1) and AI Changes (Parts II.2, III, IV.2). Include launcher descriptors, separate ZIP downloads, upload description drafts and an event-override manifest. Preserve the established scripts without a new unlock edict or control switch. Selective vanilla event overrides and distinct filenames allow either package alone or both together. Static validation completed; in-game mod loading remains untested. Existing BAT releases are unchanged.

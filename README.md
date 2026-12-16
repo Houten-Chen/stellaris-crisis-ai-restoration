@@ -2,13 +2,19 @@
 
 An unofficial investigation of the Prethoryn Scourge, the Contingency and all three extradimensional factions. Each report connects observed behavior to vanilla events and explains the proposed changes. This project is unaffiliated with Paradox Interactive.
 
-**[Download the all-in-one BAT · 0.1.0](https://github.com/Houten-Chen/stellaris-crisis-ai-restoration/raw/refs/heads/main/StellarisCrisisAIRestoration-0.1.0.bat)** · [Inspect the installer](StellarisCrisisAIRestoration-0.1.0.bat) · [Choose individual patches](#choose-individual-patches) · [Review the evidence](#review-the-evidence)
+**[Download the all-in-one BAT · 0.1.1](https://github.com/Houten-Chen/stellaris-crisis-ai-restoration/raw/refs/heads/main/StellarisCrisisAIRestoration-0.1.1.bat)** · [Inspect the installer](StellarisCrisisAIRestoration-0.1.1.bat) · [Choose individual patches](#choose-individual-patches) · [Review the evidence](#review-the-evidence)
 
 **Windows · Stellaris 4.6.2 (9281) · Experimental · Changes the checksum**
 
-**Mod option:** [Two independent Workshop-ready packages](mod/README.md) separate **Bug Fixes** from **AI Changes**. Enable either or both through the launcher, without running an installer. The packages are prepared for upload but are not yet published on Steam Workshop; their mod loading still needs in-game validation.
+**Mod option:** [Two independent Workshop-ready packages](mod/README.md) separate **Bug Fixes** from **AI Changes**. Enable either or both through the launcher, without running an installer. Both packages are published on Steam Workshop: [Bug Fixes](https://steamcommunity.com/sharedfiles/filedetails/?id=3856740852) and [AI Changes](https://steamcommunity.com/sharedfiles/filedetails/?id=3856742129). The repository now contains AI Changes 0.1.1; the corresponding Workshop update is pending.
 
 Choose one installation route: mods or BAT patches. Restore BAT changes before using the mods; do not stack them. The all-in-one BAT contains the six patches below and runs offline. For a narrower change, download only the standalone BATs you want. Every standalone patch works directly on vanilla Stellaris. No other chapter is required.
+
+## Latest update: extradimensional siege cleanup 0.1.1
+
+When a siege target disappears, the AI script now clears its queued movement and orbit actions as well as releasing its lock. A guarded, once-per-fleet idle recovery check also supports existing saves. This applies to all three extradimensional factions. See [Part IV](unbidden/README.md#4-stale-orbit-recovery-011) for conditions and test limits.
+
+The [AI mod 0.1.1](mod/scar_ai-0.1.1.zip), standalone Fleet AI 0.1.1 and integrated BAT 0.1.1 contain the same repair. Bug Fixes remains 0.1.0. Restart Stellaris after updating; existing saves do not need to be edited. Each standalone patch still changes only its own module.
 
 ## Choose individual patches
 
@@ -19,14 +25,14 @@ Choose one installation route: mods or BAT patches. Restore BAT changes before u
 | II.2 · Prethoryn | Coordinate bombardment with transports within three jumps. Without nearby transports, finish one colony at a time. | [Prethoryn Fleet Hold 0.1.2](https://github.com/Houten-Chen/stellaris-crisis-ai-restoration/raw/refs/heads/main/prethoryn-scourge/PrethorynFleetHold-0.1.2.bat) | [Fleet decisions](prethoryn-scourge/README.md#module-2--ai-fixes-and-optimization) |
 | III · Contingency | Keep fleets on hostile colonies and allow hubs to schedule army waves above 140 robotic assault armies. | [Contingency Fleet Hold 0.1.0](https://github.com/Houten-Chen/stellaris-crisis-ai-restoration/raw/refs/heads/main/contingency/ContingencyFleetHold-0.1.0.bat) | [Sieges and army supply](contingency/README.md) |
 | IV.1 · Unbidden, Aberrant, Vehement | Restore protected portal lookup, faction-specific reinforcements, interrupted timers and replacement constructors. | [Extradimensional Supply 0.1.0](https://github.com/Houten-Chen/stellaris-crisis-ai-restoration/raw/refs/heads/main/unbidden/ExtradimensionalSupply-0.1.0.bat) | [Portal and supply bugs](unbidden/README.md#module-1--bug-fixes) |
-| IV.2 · Unbidden, Aberrant, Vehement | Keep fleets in orbit through bombardment and send idle constructors to eligible frontier systems. | [Extradimensional Fleet AI 0.1.0](https://github.com/Houten-Chen/stellaris-crisis-ai-restoration/raw/refs/heads/main/unbidden/ExtradimensionalFleetAI-0.1.0.bat) | [Fleet and constructor AI](unbidden/README.md#module-2--ai-fixes-and-optimization) |
+| IV.2 · Unbidden, Aberrant, Vehement | Keep fleets in orbit through bombardment and send idle constructors to eligible frontier systems. | [Extradimensional Fleet AI 0.1.1](https://github.com/Houten-Chen/stellaris-crisis-ai-restoration/raw/refs/heads/main/unbidden/ExtradimensionalFleetAI-0.1.1.bat) | [Fleet and constructor AI](unbidden/README.md#module-2--ai-fixes-and-optimization) |
 
 **For players who prefer vanilla fleet decisions**, Parts I, II.1 and IV.1 can be used without any fleet locks. Part III bundles its siege behavior and army scheduling change in a single patch.
 
 ## Install the all-in-one patch
 
 1. Close Stellaris and keep a separate copy of any campaign you plan to continue. The installer changes game scripts and never edits or backs up saves.
-2. Download [StellarisCrisisAIRestoration-0.1.0.bat](https://github.com/Houten-Chen/stellaris-crisis-ai-restoration/raw/refs/heads/main/StellarisCrisisAIRestoration-0.1.0.bat) and place it beside `stellaris.exe`. You only need this file.
+2. Download [StellarisCrisisAIRestoration-0.1.1.bat](https://github.com/Houten-Chen/stellaris-crisis-ai-restoration/raw/refs/heads/main/StellarisCrisisAIRestoration-0.1.1.bat) and place it beside `stellaris.exe`. You only need this file.
 3. Run the BAT. Choose **3** for an optional read-only check, or **1** to install everything. Keep the BAT and all `SCAR-010-*` backup and marker files together in the game folder.
 
 | Choice | What it does |

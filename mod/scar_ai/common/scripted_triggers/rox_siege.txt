@@ -13,6 +13,7 @@ rox_colony = {
     owner = { is_hostile = root.owner }
     controller = { is_hostile = root.owner }
     NOT = { has_planet_flag = exile_planet }
+    NOT = { has_planet_flag = rox_retiring }
 }
 
 rox_safe = {
@@ -69,5 +70,28 @@ rox_bombing_here = {
             has_orbital_bombardment = yes
             any_fleet_in_orbit = { is_same_value = root }
         }
+    }
+}
+
+# Fleet-local guard against callbacks caused by clearing an orbit.
+rox_cleanup_active = {
+    OR = { has_fleet_flag = rox_cleanup has_fleet_flag = rox_cleanup_pending }
+}
+
+# Conservative old-save recovery: an idle, unlocked military fleet in a cleared
+# system, with no actual local orbit. No fleet IDs or planet IDs are used.
+rox_orphan_candidate = {
+    rox_lock_enabled = yes
+    rox_line_fleet = yes
+    rox_cleanup_active = no
+    is_in_combat = no
+    is_disabled = no
+    is_fleet_idle = yes
+    rox_occupied_system = no
+    NOT = { has_fleet_flag = rox_orphan_recovered }
+    NOT = { has_fleet_flag = rox_order_lock }
+    NOT = { has_fleet_flag = rox_passive }
+    solar_system = {
+        NOT = { any_system_planet = { any_fleet_in_orbit = { is_same_value = root } } }
     }
 }

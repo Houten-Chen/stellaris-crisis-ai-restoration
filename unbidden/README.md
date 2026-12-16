@@ -5,7 +5,7 @@
 | Symptom | Install | Scope |
 | --- | --- | --- |
 | A surviving portal stops supplying fleets or replacement constructors | [Extradimensional Supply 0.1.0](./ExtradimensionalSupply-0.1.0.bat) | Module 1 repairs the reinforcement chain for all three factions. |
-| Fleets leave unfinished sieges or surviving constructors sit idle | [Extradimensional Fleet AI 0.1.0](./ExtradimensionalFleetAI-0.1.0.bat) | Module 2 changes military and construction orders for all three factions. |
+| Fleets leave unfinished sieges or surviving constructors sit idle | [Extradimensional Fleet AI 0.1.1](./ExtradimensionalFleetAI-0.1.1.bat) | Module 2 changes military and construction orders for all three factions. |
 
 Either module works alone. They can also be installed together in either order. [Part I](../legacy-crises-common/README.md) separately handles automatic starbase placement after conquest. Read [installation and removal](#installation-and-removal) before loading a campaign.
 
@@ -70,7 +70,7 @@ Entry, battle, orbit and monthly events discover eligible mobile military fleets
 | Approach | Temporarily increase jump windup while hostile colonies remain. Prefer an existing local assignment, then an unclaimed colony that is not being bombarded. |
 | Orbit | Set passive stance and record the target for that fleet. Apply the order lock only after bombardment is detected and the fleet is out of combat. |
 | Interruption | Release the order lock when bombardment stops. Retain a valid local assignment through a short interruption and reissue the approach when possible. |
-| Colony lost | Release the affected fleet and restore aggressive stance. Other fleets keep their own targets. Select another eligible colony if one remains. |
+| Colony lost | Release the affected fleet, clear its orders and queued actions, and restore aggressive stance. Preserve other fleets' target markers. Select another eligible colony if one remains. |
 | System cleared | Remove the temporary jump delay and leave strategic movement to the original AI. |
 
 The patch uses the game's Armageddon stance and applies no scripted damage. The approach uses a temporary delay, so an already committed jump may still complete. Very long approaches can outlast temporary target reservations.
@@ -81,13 +81,29 @@ Each monthly check considers existing constructors under their faction's control
 
 A temporary reservation reduces competition between constructors. After the ship reaches a qualifying site, the script schedules construction for 90 days later. It checks the ship, its location and the site again before placing an ordinary station and invoking the vanilla anchor and visual events. A changed or unsafe site can cancel construction. This requires a constructor on site and is separate from automatic placement after a station kill.
 
+### 4. Stale orbit recovery (0.1.1)
+
+A save inspection found a mobile military fleet with an `orbit_planet` action referencing a planet that no longer existed. Its movement state was idle, its actual orbit was empty, and it no longer had the siege lock markers. The snapshot establishes a stale action; it does not establish which earlier event first left it behind. The previous cleanup routine (`roxsiege.14`) released locks and target markers without clearing queued actions.
+
+The update makes assignment cleanup complete:
+
+- `roxsiege.11/12` mark script-managed assignments, including the approach before a bombardment lock exists.
+- `roxsiege.13` temporarily excludes the outgoing colony from selection while its destruction callback still exposes ownership. Only fleets assigned to that colony are released.
+- `roxsiege.14` unlocks before clearing orders, queued actions and the automatic movement target; it removes this fleet's pin/focus markers and temporary jump delay. An active battle defers cleanup in five-day steps.
+- A fleet-local cleanup guard prevents orbit callbacks from reacquiring an assignment during teardown. Discovery resumes after three days or through the existing five-day watch timer; it does not start another unconditional timer chain.
+- The monthly recovery check schedules `roxsiege.16` for five days later. Both checks require an idle, non-disabled, non-combat crisis military fleet, no eligible hostile colony in its system, no actual orbit around a local planet, and no active siege lock/passive marker. Recovery clears residual actions at most once per fleet. It does not change fleet stance or edit save files.
+
+The old-save check is deliberately a heuristic: script predicates cannot inspect the deleted ID inside an arbitrary queued action. A healthy fleet idle under those same conditions can receive one harmless queue reset; a fleet the engine does not report as idle will not qualify. Existing damaged saves are therefore not guaranteed to recover automatically. Allow up to one monthly pulse plus five days to observe a qualifying fleet.
+
+Regression checks execute the actual parsed event blocks in a small Python scope model: healthy bombardment and valid approaches remain intact; target loss clears orders; cleanup callbacks cannot reacquire a lock; combat defers cleanup; other fleets' markers survive; and legacy recovery rechecks eligibility and runs once. Installer and packaging checks verify repeat installation, restoration, upgrade backups and matching standalone/integrated/mod scripts. These are script-model and packaging tests, not a live engine test of 0.1.1.
+
 ## Installation and removal
 
 Close Stellaris, keep a separate save and download the desired BAT using **Download raw file**. Place it beside `stellaris.exe` and choose **1**. Keep the BAT and its backups. Neither installer edits save files.
 
 **Module 1** edits `events/crisis_events_2.txt` and adds dedicated supply scripts. It checks the target code blocks and anchor schedule without requiring a particular file hash, game version or line number. Missing or ambiguous required blocks stop installation before writes. Choose **2** to restore the backed-up files. Keep the `EDSUP-010-*` backups. If using Part I, install Part I first and remove Module 1 first. Both back up the entire event file, so restoring an older backup can overwrite later changes.
 
-**Module 2** writes only its own event, trigger, on-action and modifier files. It uses `EDAI-010-*` backups and requires no vanilla event edits. **Before removing it, choose 4** with the game closed. Load each affected campaign, advance at least 35 game days, save and exit. Then choose **2**. Removing the event scripts before releasing their locks can strand fleets. Keep an untouched save for rollback.
+**Module 2 0.1.1** can be installed directly over 0.1.0, preserving the original `EDAI-010-*` backup namespace. Updating the mod likewise preserves existing event IDs and flags; do not disable it or release locks merely to update. **Module 2** writes only its own event, trigger, on-action and modifier files. It uses `EDAI-010-*` backups and requires no vanilla event edits. **Before removing it, choose 4** with the game closed. Load each affected campaign, advance at least 35 game days, save and exit. Then choose **2**. Removing the event scripts before releasing their locks can strand fleets. Keep an untouched save for rollback.
 
 ## Evidence and limits
 

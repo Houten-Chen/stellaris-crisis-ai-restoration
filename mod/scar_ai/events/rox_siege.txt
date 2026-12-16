@@ -39,14 +39,13 @@ event = {
                     is_ship_class = shipclass_military
                     is_mobile = yes
                 }
-                if = {
-                    limit = {
-                        OR = { has_fleet_flag = rox_order_lock has_fleet_flag = rox_passive }
-                        OR = { NOT = { has_fleet_flag = rox_watch } rox_lock_enabled = no }
-                    }
-                    fleet_event = { id = roxsiege.12 }
-                }
+                fleet_event = { id = roxsiege.12 }
                 fleet_event = { id = roxsiege.3 }
+                if = {
+                    limit = { rox_orphan_candidate = yes NOT = { has_fleet_flag = rox_orphan_check } }
+                    set_timed_fleet_flag = { flag = rox_orphan_check days = 10 }
+                    fleet_event = { id = roxsiege.16 days = 5 }
+                }
             }
         }
     }
@@ -60,6 +59,7 @@ fleet_event = {
     is_triggered_only = yes
     trigger = {
         rox_lock_enabled = yes
+        rox_cleanup_active = no
         rox_line_fleet = yes
         NOT = { has_fleet_flag = rox_watch }
         rox_occupied_system = yes
@@ -137,7 +137,7 @@ fleet_event = {
     id = roxsiege.11
     hide_window = yes
     is_triggered_only = yes
-    trigger = { rox_lock_enabled = yes rox_line_fleet = yes is_in_combat = no rox_occupied_system = yes }
+    trigger = { rox_cleanup_active = no rox_lock_enabled = yes rox_line_fleet = yes is_in_combat = no rox_occupied_system = yes }
     immediate = {
         solar_system = {
             if = {
@@ -203,6 +203,7 @@ fleet_event = {
                 set_event_locked = no
                 remove_fleet_flag = rox_order_lock
             }
+            set_fleet_flag = rox_managed
             clear_orders = yes
             clear_fleet_actions = this
             remove_auto_move_target = yes
@@ -323,13 +324,14 @@ fleet_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
-        OR = { has_fleet_flag = rox_order_lock has_fleet_flag = rox_passive rox_line_fleet = yes }
+        rox_cleanup_active = no
+        OR = { has_fleet_flag = rox_managed has_fleet_flag = rox_order_lock has_fleet_flag = rox_passive rox_line_fleet = yes }
     }
     immediate = {
         if = {
             limit = { rox_lock_enabled = no }
             if = {
-                limit = { OR = { has_fleet_flag = rox_order_lock has_fleet_flag = rox_passive } }
+                limit = { OR = { has_fleet_flag = rox_managed has_fleet_flag = rox_order_lock has_fleet_flag = rox_passive } }
                 fleet_event = { id = roxsiege.14 }
             }
         }
@@ -343,6 +345,7 @@ fleet_event = {
                     }
                 }
             }
+            set_fleet_flag = rox_managed
             solar_system = {
                 every_system_planet = {
                     limit = {
@@ -385,6 +388,7 @@ fleet_event = {
                 rox_line_fleet = yes
                 solar_system = { any_system_planet = { rox_colony = yes has_planet_flag = rox_pin@root } }
             }
+            set_fleet_flag = rox_managed
             solar_system = {
                 every_system_planet = {
                     limit = { rox_colony = yes has_planet_flag = rox_pin@root }
@@ -400,7 +404,23 @@ fleet_event = {
             }
         }
         else_if = {
-            limit = { OR = { has_fleet_flag = rox_passive has_fleet_flag = rox_order_lock } }
+            limit = {
+                OR = {
+                    has_fleet_flag = rox_passive
+                    has_fleet_flag = rox_order_lock
+                    AND = {
+                        has_fleet_flag = rox_managed
+                        NOT = {
+                            solar_system = {
+                                any_system_planet = {
+                                    rox_colony = yes
+                                    OR = { has_planet_flag = rox_focus@root has_planet_flag = rox_pin@root }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
             fleet_event = { id = roxsiege.14 }
         }
     }
@@ -413,11 +433,12 @@ carrier_event = {
     is_triggered_only = yes
     trigger = { carrier_is_type = planet exists = solar_system }
     immediate = {
+        set_timed_planet_flag = { flag = rox_retiring days = 3 }
         solar_system = {
             every_fleet_in_system = {
                 limit = {
-                    has_fleet_flag = rox_passive
-                    root = { has_planet_flag = rox_pin@prev }
+                    OR = { has_fleet_flag = rox_managed has_fleet_flag = rox_passive has_fleet_flag = rox_order_lock }
+                    root = { OR = { has_planet_flag = rox_pin@prev has_planet_flag = rox_focus@prev } }
                 }
                 fleet_event = { id = roxsiege.14 }
             }
@@ -429,27 +450,52 @@ fleet_event = {
     id = roxsiege.14
     hide_window = yes
     is_triggered_only = yes
-    trigger = { OR = { has_fleet_flag = rox_passive has_fleet_flag = rox_order_lock } }
+    trigger = {
+        NOT = { has_fleet_flag = rox_cleanup }
+        OR = { has_fleet_flag = rox_managed has_fleet_flag = rox_passive has_fleet_flag = rox_order_lock has_fleet_flag = rox_cleanup_pending }
+    }
     immediate = {
         if = {
-            limit = { has_fleet_flag = rox_order_lock }
-            set_event_locked = no
-            remove_fleet_flag = rox_order_lock
+            limit = { is_in_combat = yes }
+            set_fleet_flag = rox_cleanup_pending
+            fleet_event = { id = roxsiege.14 days = 5 }
         }
-        if = { limit = { has_fleet_flag = rox_passive } remove_fleet_flag = rox_passive }
-        if = { limit = { has_fleet_flag = rox_course } remove_fleet_flag = rox_course }
-        if = {
-            limit = { exists = solar_system }
-            solar_system = {
-                every_system_planet = {
-                    limit = { has_planet_flag = rox_pin@root }
-                    remove_planet_flag = rox_pin@root
+        else = {
+            # Set the guard before unlocking/clearing: those effects can fire orbit callbacks.
+            set_timed_fleet_flag = { flag = rox_cleanup days = 2 }
+            if = {
+                limit = { has_fleet_flag = rox_order_lock }
+                set_event_locked = no
+                remove_fleet_flag = rox_order_lock
+            }
+            clear_orders = yes
+            clear_fleet_actions = this
+            remove_auto_move_target = yes
+            remove_fleet_flag = rox_managed
+            remove_fleet_flag = rox_cleanup_pending
+            remove_fleet_flag = rox_passive
+            remove_fleet_flag = rox_course
+            remove_fleet_flag = rox_brake
+            if = {
+                limit = { exists = solar_system }
+                solar_system = {
+                    every_system_planet = {
+                        limit = { OR = { has_planet_flag = rox_pin@root has_planet_flag = rox_focus@root } }
+                        remove_planet_flag = rox_pin@root
+                        remove_planet_flag = rox_focus@root
+                    }
                 }
             }
-        }
-        if = {
-            limit = { exists = owner owner = { rox_invader = yes } is_ship_class = shipclass_military }
-            set_fleet_stance = aggressive
+            every_controlled_ship = {
+                limit = { has_modifier = rox_local_charge }
+                remove_modifier = rox_local_charge
+            }
+            if = {
+                limit = { exists = owner owner = { rox_invader = yes } is_ship_class = shipclass_military }
+                set_fleet_stance = aggressive
+            }
+            # Existing watch chains keep their single timer; otherwise discover the next target.
+            fleet_event = { id = roxsiege.3 days = 3 }
         }
     }
 }
@@ -476,5 +522,22 @@ fleet_event = {
             }
             fleet_event = { id = roxsiege.11 }
         }
+    }
+}
+
+# Recheck after five days. Repair at most once per fleet; leave moving, fighting,
+# disabled or orbiting fleets and systems with eligible hostile colonies alone.
+fleet_event = {
+    id = roxsiege.16
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { has_fleet_flag = rox_orphan_check rox_orphan_candidate = yes }
+    immediate = {
+        set_fleet_flag = rox_orphan_recovered
+        set_timed_fleet_flag = { flag = rox_cleanup days = 2 }
+        remove_fleet_flag = rox_orphan_check
+        clear_orders = yes
+        clear_fleet_actions = this
+        remove_auto_move_target = yes
     }
 }
