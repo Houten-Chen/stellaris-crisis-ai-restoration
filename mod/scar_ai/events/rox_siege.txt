@@ -41,11 +41,7 @@ event = {
                 }
                 fleet_event = { id = roxsiege.12 }
                 fleet_event = { id = roxsiege.3 }
-                if = {
-                    limit = { rox_orphan_candidate = yes NOT = { has_fleet_flag = rox_orphan_check } }
-                    set_timed_fleet_flag = { flag = rox_orphan_check days = 10 }
-                    fleet_event = { id = roxsiege.16 days = 5 }
-                }
+                fleet_event = { id = roxsiege.17 }
             }
         }
     }
@@ -539,5 +535,20 @@ fleet_event = {
         clear_orders = yes
         clear_fleet_actions = this
         remove_auto_move_target = yes
+    }
+}
+
+# Enter fleet-event scope before evaluating predicates that use ROOT.owner.
+fleet_event = {
+    id = roxsiege.17
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        rox_orphan_candidate = yes
+        NOT = { has_fleet_flag = rox_orphan_check }
+    }
+    immediate = {
+        set_timed_fleet_flag = { flag = rox_orphan_check days = 10 }
+        fleet_event = { id = roxsiege.16 days = 5 }
     }
 }

@@ -8,4 +8,4 @@ Source and reports
 https://github.com/Houten-Chen/stellaris-crisis-ai-restoration/tree/main/mod
 
 
-0.1.1: Completes cleanup of obsolete siege movement/orbit actions and adds a guarded, once-per-fleet idle recovery check for existing saves. Applies to all three extradimensional factions. Restart the game after updating. Live engine validation of this update is pending.
+0.1.2: Fixes the monthly recovery scope for idle extradimensional fleets carrying obsolete orbit actions. Recovery was confirmed in-game on an existing save after habitat destruction. Applies to all three factions; includes the 0.1.1 siege cleanup improvements. Restart Stellaris after updating and allow a monthly pulse plus five days for eligible fleets to recover.

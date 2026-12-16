@@ -5,17 +5,17 @@ Two independent mods for **Stellaris 4.6.2 (9281)**. Use either one or both. Nei
 | Package | Scope | Download |
 | --- | --- | --- |
 | **Bug Fixes** | Shared crisis starbase construction and recovery; Prethoryn colony conversion; portal identification, reinforcement scheduling and replacement constructors for all three extradimensional factions. No fleet order locks. | [scar_bugfixes-0.1.0.zip](scar_bugfixes-0.1.0.zip) |
-| **AI Changes** | Prethoryn transport-aware siege decisions (three jumps, 200 garrison strength); Contingency and extradimensional bombardment locks; idle extradimensional constructor assistance; removal of the Contingency army-count scheduling delay. | [scar_ai-0.1.1.zip](scar_ai-0.1.1.zip) |
+| **AI Changes** | Prethoryn transport-aware siege decisions (three jumps, 200 garrison strength); Contingency and extradimensional bombardment locks; idle extradimensional constructor assistance; removal of the Contingency army-count scheduling delay. | [scar_ai-0.1.2.zip](scar_ai-0.1.2.zip) |
 
 The AI package retains the existing lock transitions and normal completion cleanup. It adds no release-lock edict, manual toggle or new control event. The two packages separate bug fixes from optional behavior changes; they are not dependencies or upgrade stages.
 
-## AI Changes 0.1.1
+## AI Changes 0.1.2
 
-Adds complete extradimensional siege cleanup and a guarded, once-per-fleet recovery for eligible idle fleets carrying stale actions. Covers Unbidden, Aberrant and Vehement; no changes to the Bug Fixes package. [Repair details and evidence](../unbidden/README.md#4-stale-orbit-recovery-011).
+Corrects the monthly recovery scope: a dedicated fleet event binds ROOT before evaluating recovery conditions. Recovery was confirmed in-game on an existing save containing three stuck fleets with deleted habitat targets. Also includes complete extradimensional siege cleanup and a guarded, once-per-fleet recovery for eligible idle fleets carrying stale actions. Covers Unbidden, Aberrant and Vehement; no changes to the Bug Fixes package. [Repair details and evidence](../unbidden/README.md#4-stale-orbit-recovery-012).
 
 Replace the AI package files with the game closed, then continue the same save. Do not disable the AI mod or release its locks just to upgrade. Monthly recovery requires the engine to report the fleet as idle and may take a monthly pulse plus five days; it is not a guarantee that every historical stuck state will recover.
 
-Both mods have been published: [Bug Fixes](https://steamcommunity.com/sharedfiles/filedetails/?id=3856740852) and [AI Changes](https://steamcommunity.com/sharedfiles/filedetails/?id=3856742129). The 0.1.1 Workshop upload is pending; this repository already contains the updated sources and ZIP.
+Both mods have been published: [Bug Fixes](https://steamcommunity.com/sharedfiles/filedetails/?id=3856740852) and [AI Changes](https://steamcommunity.com/sharedfiles/filedetails/?id=3856742129). The 0.1.2 Workshop upload is pending; this repository already contains the updated sources and ZIP.
 
 ## Install locally
 

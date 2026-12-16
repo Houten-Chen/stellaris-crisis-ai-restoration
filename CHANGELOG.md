@@ -1,5 +1,9 @@
 # Changelog
 
+## Extradimensional Fleet AI / AI Changes / integrated installer 0.1.2
+
+Fix the global-to-fleet scope transition in monthly stale-action recovery. The global event calls fleet event `roxsiege.17` before evaluating predicates that use `ROOT.owner`; the existing five-day recheck and once-per-fleet cleanup remain unchanged. In-game testing confirmed recovery of three stuck fleets whose queued actions targeted deleted habitat planets. Update standalone and integrated BATs, AI mod sources and ZIP together. Diagnostic logging is excluded from releases. Bug Fixes remains 0.1.0.
+
 ## Extradimensional Fleet AI / AI Changes / integrated installer 0.1.1
 
 Clear stale movement and orbit actions when a siege assignment ends; preserve healthy bombardment and unrelated fleet targets. Defer cleanup during combat and guard teardown callbacks. Add a two-check, once-per-fleet idle recovery path for existing saves. Keep event IDs and installer backup namespaces for direct upgrades. Update the independent Fleet AI BAT, AI mod sources/ZIP, integrated BAT and reports together. Bug Fixes remains 0.1.0. Script-model and installer tests passed; live engine validation remains pending.

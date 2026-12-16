@@ -78,6 +78,17 @@ class Sim:
    elif k=='remove_modifier':self.modifier=False
    else:raise AssertionError(('unknown effect',k))
 class Checks(unittest.TestCase):
+ def test_monthly_dispatches_to_fleet_scope_before_recovery(self):
+  monthly=repr(ev['roxsiege.2'])
+  self.assertIn('roxsiege.17',monthly)
+  self.assertNotIn('rox_orphan_candidate',monthly)
+  self.assertIn('rox_orphan_candidate',repr(get(ev['roxsiege.17'],'trigger')))
+ def test_fleet_entry_schedules_recovery_then_clears(self):
+  x=self.legacy();x.flags.clear();x.run('roxsiege.17')
+  self.assertIn('rox_orphan_check',x.flags)
+  self.assertIn(('roxsiege.16',5),x.scheduled)
+  self.assertEqual(x.clears,0)
+  x.run('roxsiege.16');self.assertEqual(x.clears,1)
  def test_cleanup_clears_actions_and_prevents_callback_reentry(self):
   x=Sim();x.run('roxsiege.14');self.assertFalse(x.lock);self.assertEqual(x.actions,[]);self.assertEqual(x.orders,[]);self.assertFalse(x.auto);self.assertFalse(x.modifier);self.assertEqual(x.stance,'aggressive');self.assertFalse(x.planets[0]);self.assertIn(('roxsiege.3',3),x.scheduled);x.run('roxsiege.14');self.assertEqual(x.clears,1)
  def test_combat_defers_cleanup(self):
