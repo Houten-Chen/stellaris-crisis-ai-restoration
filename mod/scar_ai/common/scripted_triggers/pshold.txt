@@ -22,10 +22,44 @@ pshold_colony = {
 pshold_local = {
  solar_system = { any_system_planet = { pshold_colony = yes } }
 }
+
+# Actual local orbit and bombardment, never just a queued action or a route flag.
+pshold_orbit = {
+ exists = solar_system
+ solar_system = {
+  any_system_planet = {
+   pshold_colony = yes
+   any_fleet_in_orbit = { is_same_value = root }
+  }
+ }
+}
+pshold_bombing = {
+ exists = solar_system
+ solar_system = {
+  any_system_planet = {
+   pshold_colony = yes
+   has_orbital_bombardment = yes
+   any_fleet_in_orbit = { is_same_value = root }
+  }
+ }
+}
+
+# Fleet scope. Every visible hostile space fleet counts, including transports.
+pshold_space_targets = {
+ exists = solar_system
+ solar_system = {
+  OR = {
+   any_fleet_in_system = { exists = owner is_cloaked = no owner = { is_hostile = root.owner } }
+   any_starbase_in_system = { exists = owner owner = { is_hostile = root.owner } }
+  }
+ }
+}
+
 pshold_strong = {
  pshold_colony = yes
  planet_garrison_strength > 200
 }
+
 pshold_near = {
  owner = {
   any_controlled_fleet = {
@@ -34,9 +68,9 @@ pshold_near = {
    exists = solar_system
    solar_system = {
     OR = {
-     is_same_value = event_target:pshold_here
+     is_same_value = root.solar_system
      distance = {
-      source = event_target:pshold_here
+      source = root.solar_system
       use_bypasses = no
       min_jumps = 1
       max_jumps = 3
@@ -44,5 +78,17 @@ pshold_near = {
     }
    }
   }
+ }
+}
+
+pshold_wait_here = {
+ exists = solar_system
+ solar_system = { star = { any_fleet_in_orbit = { is_same_value = root } } }
+}
+pshold_wait_allowed = {
+ pshold_local = yes
+ OR = {
+  solar_system = { any_system_planet = { pshold_colony = yes has_ground_combat = yes } }
+  AND = { pshold_near = yes solar_system = { NOT = { any_system_planet = { pshold_strong = yes } } } }
  }
 }

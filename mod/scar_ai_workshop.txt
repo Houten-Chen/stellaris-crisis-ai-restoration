@@ -1,17 +1,16 @@
-Stellaris Crisis AI Optimization — 0.1.4
+Stellaris Crisis AI Optimization — 0.1.5
 
-Improves the behavior of the three original endgame crises. Works independently or alongside the Bug Fixes mod.
+Improves the three original endgame crises. Independent of the Bug Fixes mod; either or both may be enabled.
 
-Contingency update:
-- Clear hostile ships and starbases before bombarding colonies; resume space combat when new targets appear.
-- Keep core garrison fleets aggressive and exclude them from transport escorts.
-- Send transports toward the nearest eligible field fleet, cancel unwanted merge orders, and enable native local invasions when conditions permit.
-- Halve army reinforcement intervals only. Army wave sizes and combat-fleet reinforcement schedules are unchanged.
+New Scourge update:
+- Clear hostile space targets before colony operations; approach without premature fleet locks.
+- Keep the three-jump army-support rule and 200-strength bombardment cutoff, with corrected waiting and bombardment transitions.
+- Let transports follow combat fleets, cancel unwanted remote merge orders and attempt native local invasions.
+- Remove the 140-army reinforcement gate. Yearly frequency and 20-army waves are unchanged.
 
-Includes the previous Prethoryn and extradimensional AI improvements. The latest Contingency behavior was confirmed in live testing. Native pathfinding and invasion odds still apply; the mod does not guarantee every transport route is safe.
+Retains the Contingency and extradimensional improvements. The latest changes were confirmed in live testing. Native pathfinding and invasion odds still apply.
 
-Existing saves can continue. Already scheduled army arrivals keep their countdown; later waves use the new intervals. Keep the AI mod enabled in saves using its fleet locks.
+Existing saves can continue. Keep the AI mod enabled in campaigns using its fleet locks. Changes the checksum. Use Mods or BATs as separate installation routes.
 
-Changes the checksum. Use the Mod installation or the BAT installation, not both.
 Source and detailed reports:
 https://github.com/Houten-Chen/stellaris-crisis-ai-restoration

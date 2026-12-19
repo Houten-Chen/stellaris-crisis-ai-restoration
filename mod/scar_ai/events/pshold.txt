@@ -1,12 +1,13 @@
 namespace = pshold
 
-# Start one timer per military fleet. Reuse the monthly pulse only for discovery and recovery.
+# Discovery only. The recurring timer belongs exclusively to pshold.2.
 fleet_event = {
  id = pshold.1
  hide_window = yes
  is_triggered_only = yes
  trigger = {
   NOT = { has_fleet_flag = pshold_watch }
+  NOT = { has_fleet_flag = pshold_cleanup }
   OR = {
    has_fleet_flag = pshold_active
    AND = { pshold_enabled = yes pshold_line = yes pshold_local = yes }
@@ -15,20 +16,271 @@ fleet_event = {
  immediate = { fleet_event = { id = pshold.2 } }
 }
 
-# Only this event owns the recurring timer. Resolve the current target before changing orders.
 fleet_event = {
  id = pshold.2
  hide_window = yes
  is_triggered_only = yes
  immediate = {
-  if = { limit = { has_fleet_flag = pshold_watch } remove_fleet_flag = pshold_watch }
+  remove_fleet_flag = pshold_watch
+  # Undo legacy premature locks before testing is_disabled.
+  fleet_event = { id = pshold.12 }
   if = {
-   limit = { pshold_enabled = yes pshold_line = yes pshold_local = yes }
+   limit = {
+    OR = {
+     has_fleet_flag = pshold_active
+     AND = { pshold_enabled = yes pshold_line = yes pshold_local = yes }
+    }
+   }
    set_timed_fleet_flag = { flag = pshold_watch days = 8 }
    fleet_event = { id = pshold.2 days = 3 }
    if = {
-    limit = { is_in_combat = no is_disabled = no }
-    solar_system = { save_event_target_as = pshold_here }
+    limit = { is_in_combat = yes }
+    # Keep the assignment, but never clear orders during combat.
+    remove_fleet_flag = pshold_course
+   }
+   else_if = {
+    limit = { NOT = { AND = { pshold_enabled = yes pshold_line = yes pshold_local = yes } } }
+    fleet_event = { id = pshold.4 }
+   }
+   else_if = {
+    limit = { pshold_space_targets = yes }
+    # Hand space combat back to the engine before any colony approach.
+    if = { limit = { has_fleet_flag = pshold_active } fleet_event = { id = pshold.3 } }
+    set_fleet_stance = aggressive
+   }
+   else_if = {
+    limit = {
+     NOT = { has_fleet_flag = pshold_cleanup }
+     OR = { is_disabled = no has_fleet_flag = pshold_bombard_lock has_fleet_flag = pshold_wait_lock }
+    }
+    fleet_event = { id = pshold.13 }
+   }
+  }
+ }
+}
+
+# Guard callbacks before removing a route; never interfere with a live battle.
+fleet_event = {
+ id = pshold.3
+ hide_window = yes
+ is_triggered_only = yes
+ trigger = { is_in_combat = no }
+ immediate = {
+  set_timed_fleet_flag = { flag = pshold_cleanup days = 2 }
+  if = { limit = { has_fleet_flag = pshold_active } set_event_locked = no }
+  remove_fleet_flag = pshold_wait_lock
+  remove_fleet_flag = pshold_bombard_lock
+  remove_fleet_flag = pshold_passive
+  remove_fleet_flag = pshold_course
+  remove_fleet_flag = pshold_active
+  remove_fleet_flag = pshold_waiting
+  remove_fleet_flag = pshold_sieging
+  remove_fleet_flag = pshold_managed
+  clear_orders = yes
+  clear_fleet_actions = this
+  remove_auto_move_target = yes
+  if = {
+   limit = { exists = solar_system }
+   solar_system = {
+    every_system_planet = {
+     limit = { OR = { has_planet_flag = pshold_pin@root has_planet_flag = pshold_goal@root } }
+     remove_planet_flag = pshold_pin@root
+     remove_planet_flag = pshold_goal@root
+    }
+   }
+  }
+  if = { limit = { exists = owner owner = { is_country_type = swarm } } set_fleet_stance = aggressive }
+ }
+}
+
+fleet_event = {
+ id = pshold.4
+ hide_window = yes
+ is_triggered_only = yes
+ trigger = { has_fleet_flag = pshold_active }
+ immediate = { fleet_event = { id = pshold.3 } }
+}
+
+event = {
+ id = pshold.5
+ hide_window = yes
+ is_triggered_only = yes
+ immediate = {
+  every_country = {
+   limit = { is_country_type = swarm }
+   every_owned_fleet = {
+    limit = { is_ship_class = shipclass_military is_mobile = yes }
+    fleet_event = { id = pshold.1 }
+   }
+  }
+ }
+}
+
+# Migrate existing assignments and release an orbit lock when bombardment ends.
+# No orders are cleared here, including during a combat interruption.
+fleet_event = {
+ id = pshold.12
+ hide_window = yes
+ is_triggered_only = yes
+ immediate = {
+  if = {
+   limit = { has_fleet_flag = pshold_active NOT = { has_fleet_flag = pshold_managed } }
+   set_event_locked = no
+   set_fleet_flag = pshold_managed
+   remove_fleet_flag = pshold_course
+   set_fleet_stance = aggressive
+  }
+  if = {
+   limit = {
+    has_fleet_flag = pshold_bombard_lock
+    OR = { pshold_enabled = no pshold_line = no pshold_bombing = no pshold_space_targets = yes is_in_combat = yes }
+   }
+   set_event_locked = no
+   remove_fleet_flag = pshold_bombard_lock
+   remove_fleet_flag = pshold_course
+  }
+  if = {
+   limit = {
+    has_fleet_flag = pshold_passive
+    OR = { pshold_enabled = no pshold_line = no AND = { pshold_orbit = no pshold_wait_here = no } pshold_space_targets = yes is_in_combat = yes }
+   }
+   remove_fleet_flag = pshold_passive
+   set_fleet_stance = aggressive
+  }
+  if = {
+   limit = {
+    has_fleet_flag = pshold_wait_lock
+    OR = {
+     pshold_enabled = no pshold_line = no pshold_wait_here = no
+     pshold_wait_allowed = no pshold_space_targets = yes is_in_combat = yes
+    }
+   }
+   set_event_locked = no
+   remove_fleet_flag = pshold_wait_lock
+   remove_fleet_flag = pshold_course
+   remove_fleet_flag = pshold_passive
+   set_fleet_stance = aggressive
+  }
+
+ }
+}
+
+fleet_event = {
+ id = pshold.7
+ hide_window = yes
+ is_triggered_only = yes
+ trigger = { is_in_combat = no pshold_line = yes pshold_space_targets = no }
+ immediate = {
+  if = { limit = { has_fleet_flag = pshold_waiting } fleet_event = { id = pshold.3 } }
+  if = {
+   limit = {
+    exists = event_target:pshold_target
+    event_target:pshold_target = {
+     pshold_colony = yes
+     solar_system = { is_same_value = root.solar_system }
+    }
+   }
+   if = {
+    limit = { event_target:pshold_target = { any_fleet_in_orbit = { is_same_value = root } } }
+    # Retain a real orbit intact; changing stance does not clear its actions.
+    set_fleet_flag = pshold_sieging
+    set_fleet_flag = pshold_active
+    set_fleet_flag = pshold_managed
+    remove_fleet_flag = pshold_course
+    solar_system = {
+     every_system_planet = {
+      limit = { has_planet_flag = pshold_pin@root NOT = { is_same_value = event_target:pshold_target } }
+      remove_planet_flag = pshold_pin@root
+     }
+    }
+    event_target:pshold_target = { set_timed_planet_flag = { flag = pshold_pin@root days = 90 } }
+    set_fleet_bombardment_stance = armageddon
+    fleet_event = { id = pshold.8 }
+   }
+   else_if = {
+    limit = {
+     has_fleet_flag = pshold_managed
+     has_fleet_flag = pshold_course
+     event_target:pshold_target = { has_planet_flag = pshold_pin@root }
+     OR = { has_fleet_order = move_to_system_point_order has_fleet_order = orbit_planet_order }
+    }
+    # A route flag alone is not proof that its movement order still exists.
+    event_target:pshold_target = { set_timed_planet_flag = { flag = pshold_pin@root days = 90 } }
+   }
+   else = {
+    fleet_event = { id = pshold.3 }
+    event_target:pshold_target = { set_timed_planet_flag = { flag = pshold_pin@root days = 90 } }
+    set_fleet_flag = pshold_sieging
+    set_fleet_flag = pshold_active
+    set_fleet_flag = pshold_managed
+    set_timed_fleet_flag = { flag = pshold_course days = 30 }
+    set_fleet_bombardment_stance = armageddon
+    queue_actions = { move_to = event_target:pshold_target orbit_planet = event_target:pshold_target }
+   }
+  }
+  else = { fleet_event = { id = pshold.4 } }
+ }
+}
+
+# A queued orbit does not qualify. Apply the lock only to actual bombardment.
+fleet_event = {
+ id = pshold.8
+ hide_window = yes
+ is_triggered_only = yes
+ trigger = {
+  pshold_enabled = yes
+  pshold_line = yes
+  pshold_space_targets = no
+  pshold_orbit = yes
+  is_in_combat = no
+  OR = { is_disabled = no has_fleet_flag = pshold_bombard_lock has_fleet_flag = pshold_wait_lock }
+ }
+ immediate = {
+  if = {
+   limit = { NOT = { has_fleet_flag = pshold_passive } }
+   set_fleet_stance = passive
+   set_fleet_flag = pshold_passive
+  }
+  if = {
+   limit = { pshold_bombing = yes NOT = { has_fleet_flag = pshold_bombard_lock } }
+   set_fleet_flag = pshold_bombard_lock
+   set_event_locked = yes
+  }
+ }
+}
+
+# Orbit hooks update state without starting another recurring timer.
+fleet_event = {
+ id = pshold.9
+ hide_window = yes
+ is_triggered_only = yes
+ trigger = {
+  NOT = { has_fleet_flag = pshold_cleanup }
+  OR = { has_fleet_flag = pshold_active AND = { pshold_enabled = yes pshold_line = yes } }
+ }
+ immediate = {
+  fleet_event = { id = pshold.12 }
+  fleet_event = { id = pshold.1 }
+  fleet_event = { id = pshold.13 }
+ }
+}
+
+
+
+
+
+fleet_event = {
+ id = pshold.13
+ hide_window = yes
+ is_triggered_only = yes
+ trigger = {
+  pshold_enabled = yes pshold_line = yes pshold_local = yes
+  pshold_space_targets = no is_in_combat = no
+  NOT = { has_fleet_flag = pshold_cleanup }
+  OR = { is_disabled = no has_fleet_flag = pshold_bombard_lock has_fleet_flag = pshold_wait_lock }
+ }
+ immediate = {
+  solar_system = { save_event_target_as = pshold_here }
     if = {
      limit = { solar_system = { any_system_planet = { pshold_colony = yes has_ground_combat = yes } } }
      fleet_event = { id = pshold.6 }
@@ -92,161 +344,45 @@ fleet_event = {
      }
      fleet_event = { id = pshold.7 }
     }
-   }
-   else = {
-    # Require a fresh route after combat. Never issue movement orders during combat.
-    if = { limit = { has_fleet_flag = pshold_course } remove_fleet_flag = pshold_course }
-   }
-  }
-  else_if = {
-   limit = { has_fleet_flag = pshold_active }
-   fleet_event = { id = pshold.4 }
-  }
  }
 }
-
-# Synchronous cleanup shared by wait, retarget and final release. Never queue a timer here.
-fleet_event = {
- id = pshold.3
- hide_window = yes
- is_triggered_only = yes
- immediate = {
-  if = { limit = { has_fleet_flag = pshold_active } set_event_locked = no }
-  clear_fleet_actions = this
-  remove_auto_move_target = yes
-  if = { limit = { is_in_combat = no } clear_orders = yes }
-  if = {
-   limit = { exists = solar_system }
-   solar_system = {
-    every_system_planet = {
-     limit = { OR = { has_planet_flag = pshold_pin@root has_planet_flag = pshold_goal@root } }
-     remove_planet_flag = pshold_pin@root
-     remove_planet_flag = pshold_goal@root
-    }
-   }
-  }
-  remove_fleet_flag = pshold_waiting
-  remove_fleet_flag = pshold_sieging
-  remove_fleet_flag = pshold_course
-  remove_fleet_flag = pshold_active
- }
-}
-
-fleet_event = {
- id = pshold.4
- hide_window = yes
- is_triggered_only = yes
- trigger = { has_fleet_flag = pshold_active }
- immediate = {
-  fleet_event = { id = pshold.3 }
-  if = { limit = { exists = owner owner = { is_country_type = swarm } } set_fleet_stance = aggressive }
- }
-}
-
-# One lock, one mode. The center is a star, never an inhabited colony.
 fleet_event = {
  id = pshold.6
  hide_window = yes
  is_triggered_only = yes
+ trigger = { pshold_line = yes pshold_space_targets = no is_in_combat = no }
  immediate = {
+  if = { limit = { has_fleet_flag = pshold_sieging } fleet_event = { id = pshold.3 } }
+  solar_system = { star = { save_event_target_as = pshold_sun } }
   if = {
-   limit = {
-    OR = {
-     NOT = { has_fleet_flag = pshold_active }
-     NOT = { has_fleet_flag = pshold_waiting }
-     has_fleet_flag = pshold_sieging
-     NOT = { has_fleet_flag = pshold_course }
-    }
-   }
-   fleet_event = { id = pshold.3 }
-   set_fleet_flag = pshold_waiting
-   solar_system = { star = { save_event_target_as = pshold_sun } }
+   limit = { exists = event_target:pshold_sun }
    if = {
-    limit = { exists = event_target:pshold_sun }
-    queue_actions = { move_to = event_target:pshold_sun }
+    limit = { pshold_wait_here = yes }
+    set_fleet_flag = pshold_active
+    set_fleet_flag = pshold_managed
+    set_fleet_flag = pshold_waiting
+    remove_fleet_flag = pshold_course
+    set_fleet_flag = pshold_passive
+    set_fleet_stance = passive
+    set_fleet_flag = pshold_wait_lock
+    set_event_locked = yes
    }
-   fleet_event = { id = pshold.8 }
-  }
- }
-}
-
-# Compare the pinned world's strength with the freshly sorted minimum.
-# PREVPREV inside every_system_planet is the selected planet.
-fleet_event = {
- id = pshold.7
- hide_window = yes
- is_triggered_only = yes
- immediate = {
-  if = {
-   limit = {
-    exists = event_target:pshold_target
-    event_target:pshold_target = {
-     pshold_colony = yes
-     solar_system = { is_same_value = root.solar_system }
-    }
-   }
-   if = {
+   else_if = {
     limit = {
-     has_fleet_flag = pshold_active
-     has_fleet_flag = pshold_sieging
-     NOT = { has_fleet_flag = pshold_waiting }
-     event_target:pshold_target = {
-      has_planet_flag = pshold_pin@root
-      OR = {
-       root = { has_fleet_flag = pshold_course }
-       AND = {
-        has_orbital_bombardment = yes
-        any_fleet_in_orbit = { is_same_value = root }
-       }
-      }
-     }
+     has_fleet_flag = pshold_waiting has_fleet_flag = pshold_managed has_fleet_flag = pshold_course
+     OR = { has_fleet_order = move_to_system_point_order has_fleet_order = orbit_planet_order }
     }
-    # Renew only the pin. Never clear a working bombardment on a timer.
-    event_target:pshold_target = {
-     remove_planet_flag = pshold_pin@root
-     set_timed_planet_flag = { flag = pshold_pin@root days = 90 }
-    }
+    # A long flight keeps its working route; waiting never locks a moving fleet.
    }
    else = {
     fleet_event = { id = pshold.3 }
-    set_fleet_flag = pshold_sieging
-    event_target:pshold_target = { set_timed_planet_flag = { flag = pshold_pin@root days = 90 } }
-    set_fleet_bombardment_stance = armageddon
-    queue_actions = { move_to = event_target:pshold_target orbit_planet = event_target:pshold_target }
-    fleet_event = { id = pshold.8 }
+    set_fleet_flag = pshold_active
+    set_fleet_flag = pshold_managed
+    set_fleet_flag = pshold_waiting
+    set_timed_fleet_flag = { flag = pshold_course days = 30 }
+    queue_actions = { move_to = event_target:pshold_sun orbit_planet = event_target:pshold_sun }
    }
   }
   else = { fleet_event = { id = pshold.4 } }
- }
-}
-
-fleet_event = {
- id = pshold.8
- hide_window = yes
- is_triggered_only = yes
- immediate = {
-  set_fleet_stance = passive
-  set_fleet_flag = pshold_active
-  if = {
-   limit = { has_fleet_flag = pshold_sieging }
-   set_fleet_flag = pshold_course
-  }
-  else = { set_timed_fleet_flag = { flag = pshold_course days = 45 } }
-  set_event_locked = yes
- }
-}
-
-event = {
- id = pshold.5
- hide_window = yes
- is_triggered_only = yes
- immediate = {
-  every_country = {
-   limit = { is_country_type = swarm }
-   every_owned_fleet = {
-    limit = { is_ship_class = shipclass_military is_mobile = yes }
-    fleet_event = { id = pshold.1 }
-   }
-  }
  }
 }

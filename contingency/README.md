@@ -1,8 +1,8 @@
 # Part III — The Contingency
 
-**Contingency Fleet Hold 0.1.2** · Standalone Windows patch for Stellaris 4.6.2 (9281) · Experimental · Changes the checksum
+**Contingency Fleet Hold 0.1.3** · Standalone Windows patch for Stellaris 4.6.2 (9281) · Experimental · Changes the checksum
 
-[Download the BAT](./ContingencyFleetHold-0.1.2.bat) · [Installation and removal](#installation-and-removal)
+[Download the BAT](./ContingencyFleetHold-0.1.3.bat) · [Installation and removal](#installation-and-removal)
 
 This chapter covers fleet priorities, transport coordination and army reinforcement scheduling for the Contingency. Military fleets stay until hostile colonies fall or come under friendly control. Surviving Sterilization Hubs keep scheduling transport reinforcements regardless of the number of robotic assault armies already in service. The patch works on its own.
 
@@ -106,13 +106,13 @@ Existing event IDs remain available for saved timers. Already affected fleets re
 
 ## Installation and removal
 
-1. Close Stellaris and keep a separate save. Use **Download raw file** on [ContingencyFleetHold-0.1.2.bat](./ContingencyFleetHold-0.1.2.bat). Put it beside `stellaris.exe` and choose **1**. Keep the BAT and all `CTGS-010-*` backup files.
+1. Close Stellaris and keep a separate save. Use **Download raw file** on [ContingencyFleetHold-0.1.3.bat](./ContingencyFleetHold-0.1.3.bat). Put it beside `stellaris.exe` and choose **1**. Keep the BAT and all `CTGS-010-*` backup files.
 2. To remove the patch, close the game and choose **4** first. This disables fleet holds only. Load each affected campaign you plan to continue, advance at least 35 game days, save and exit. Removing the scripts while fleets are locked can leave them stuck.
 3. Choose **2** to restore the files. Armies already spawned remain in the save.
 
 **Installer checks.** The BAT looks for one matching reinforcement block in `crisis.2052`, accepting the original count gate followed by the bombardment check or the already uncapped form. It tolerates whitespace and comments. A missing or ambiguous block stops installation before any writes. There is no game-version or file-hash gate. The BAT also checks the four supported army intervals and the army-creation/cycle block in `crisis.2053`. Original and already updated intervals are accepted, so reinstallation never halves them again. It installs dedicated `ctgsiege.txt` and `ctga.txt` files under `events`, `common/on_actions` and `common/scripted_triggers`. It does not edit save files.
 
-**Optional combined use.** Legacy Crisis Starbases and this patch both back up the entire `events/crisis_events_3.txt` file. Install the shared patch first and this one last. Remove this patch first, then restore the shared patch. Restoring an older backup overwrites later edits to that file. The Prethoryn patches are independent of this chapter.
+**Optional combined use.** Legacy Crisis Starbases and this patch both back up the entire `events/crisis_events_3.txt` file. Install the shared patch first and this one last. Remove this patch first, then restore the shared patch. Restoring an older backup overwrites later edits to that file. Install the census patch last when combining it with this patch, and remove it first. The Prethoryn AI patch remains independent.
 
 ## Test coverage
 
@@ -123,3 +123,10 @@ Installer tests checked standalone and repeat installation, a missing target blo
 The updated game files and enabled local AI mod were verified against the same candidate, and the subsequent game launch logged no `ctgsiege` errors. The latest combat-priority, garrison and transport revision was subsequently tested in a live campaign; the tester reported that it worked as intended. That observation covers the tested scenario, not every route, invasion or combination of mods. Script-model and installer checks do not reproduce engine pathfinding, actual landings or long-term army accumulation.
 
 Additional parsed-event regression cases cover space targets blocking colony approaches, new hostile targets releasing a bombardment lock, and garrisons recovering aggressive stance while being excluded from siege locks. Packaging checks compare the standalone, integrated and Mod scripts and exercise upgrades, repeat installation, restoration and expected failure paths.
+
+
+## Monthly assimilated-world census
+
+The original `crisis.2044` completion event increments `assimilated_worlds`, while `crisis.2042` decrements it after a lost invasion. Repeated completion callbacks can inflate the count. [Crisis Colony Census 0.1.0](../legacy-crises-common/CrisisColonyCensus.md), included in **Bug Fixes 0.1.1**, replaces those deltas with a fresh monthly total of colonies owned and controlled by the Contingency, excluding its `pc_ai` core worlds. Merely occupied colonies do not qualify. The next monthly pulse corrects existing inflated values without editing the save.
+
+This statistics patch is separate from Contingency Fleet Hold. It does not change population creation or decline. The census and current AI revision were confirmed in live play. Fleet Hold 0.1.3 additionally guards missing transport escort targets; the 0.1.2 combat, garrison and reinforcement behavior is retained.

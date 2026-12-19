@@ -1,0 +1,108 @@
+namespace = pscensus
+
+# One galaxy-wide census per monthly pulse. No historical +1/-1 bookkeeping.
+event = {
+ id = pscensus.1
+ hide_window = yes
+ is_triggered_only = yes
+ immediate = {
+  random_country = {
+   limit = { has_event_chain = prethoryn_scourge_chain }
+   country_event = { id = pscensus.2 }
+  }
+ }
+}
+
+# ROOT holds this month's snapshot; all countries with the chain receive it.
+country_event = {
+ id = pscensus.2
+ hide_window = yes
+ is_triggered_only = yes
+ trigger = { has_event_chain = prethoryn_scourge_chain }
+ immediate = {
+  set_variable = { which = pscensus_total value = 0 }
+  set_variable = { which = pscensus_destroyed value = 0 }
+  every_country = {
+   limit = { is_country_type = swarm }
+   export_trigger_value_to_variable = {
+    trigger = count_owned_colony
+    parameters = {
+     limit = {
+      is_planet_class = pc_infested
+      exists = controller
+      controller = { is_same_value = prev.owner }
+     }
+    }
+    variable = pscensus_owned
+    rounded = yes
+   }
+   root = { change_variable = { which = pscensus_total value = prev.pscensus_owned } }
+   clear_variable = pscensus_owned
+  }
+  every_galaxy_planet = {
+   # This persistent per-planet flag is membership in the previous monthly snapshot.
+   # Do not import the earlier callback-based losses: that ledger included conversion artifacts.
+   if = {
+    limit = {
+     has_planet_flag = pscensus_prev_month
+     OR = { is_colony = no NOT = { is_planet_class = pc_infested } }
+    }
+    if = {
+     limit = { NOT = { is_variable_set = pscensus_month_losses } }
+     set_variable = { which = pscensus_month_losses value = 0 }
+    }
+    change_variable = { which = pscensus_month_losses value = 1 }
+   }
+   # Ownership/control changes alone are not proof of physical destruction.
+   remove_planet_flag = pscensus_prev_month
+   if = {
+    limit = { is_colony = yes is_planet_class = pc_infested exists = owner owner = { is_country_type = swarm } }
+    set_planet_flag = pscensus_prev_month
+   }
+   if = {
+    limit = { is_variable_set = pscensus_month_losses }
+    root = { change_variable = { which = pscensus_destroyed value = prev.pscensus_month_losses } }
+   }
+  }
+  every_country = {
+   limit = { has_event_chain = prethoryn_scourge_chain }
+   set_variable = { which = pscensus_total value = root.pscensus_total }
+   set_variable = { which = pscensus_destroyed value = root.pscensus_destroyed }
+   reset_event_chain_counter = { event_chain = prethoryn_scourge_chain counter = infested_worlds_cleansed }
+   add_event_chain_counter = { event_chain = prethoryn_scourge_chain counter = infested_worlds_cleansed amount = pscensus_destroyed }
+   reset_event_chain_counter = { event_chain = prethoryn_scourge_chain counter = infested_worlds }
+   add_event_chain_counter = {
+    event_chain = prethoryn_scourge_chain
+    counter = infested_worlds
+    amount = pscensus_total
+   }
+  }
+ }
+}
+
+# Retired callbacks stay defined for events already queued in existing saves.
+# Only the monthly snapshot comparison may change destruction history.
+carrier_event = {
+ id = pscensus.3
+ hide_window = yes
+ is_triggered_only = yes
+ immediate = { }
+}
+carrier_event = {
+ id = pscensus.4
+ hide_window = yes
+ is_triggered_only = yes
+ immediate = { }
+}
+carrier_event = {
+ id = pscensus.5
+ hide_window = yes
+ is_triggered_only = yes
+ immediate = { }
+}
+carrier_event = {
+ id = pscensus.6
+ hide_window = yes
+ is_triggered_only = yes
+ immediate = { }
+}

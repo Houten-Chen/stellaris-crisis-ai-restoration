@@ -1,8 +1,13 @@
-Stellaris Crisis AI Restoration - Bug Fixes
+Stellaris Old Crisis Bug Fixes — 0.1.1
 
-Restores crisis station construction, Prethoryn colony conversion and extradimensional supply. Contains no fleet order locks. Optional AI changes are available separately.
+Restores crisis station construction, Prethoryn colony conversion and extradimensional portal supply. Contains no fleet order locks; optional AI improvements are a separate mod.
 
-Experimental. Ported from tested installer outputs. Mod loading has not yet been tested in a live campaign. Changes checksum. Start from unmodified game scripts. Do not combine with the BAT installation.
+New statistics fixes:
+- Recompute Contingency assimilated colonies and Scourge infested colonies every month.
+- Record Scourge destruction by comparing planet identities between monthly snapshots, avoiding false reports during purge conversion.
+- The first month establishes a destruction baseline. Earlier unrecorded history cannot be recovered; infestations created and destroyed between monthly snapshots may be missed.
 
-Source and reports
-https://github.com/Houten-Chen/stellaris-crisis-ai-restoration/tree/main/mod
+The latest changes were confirmed in live testing. Existing saves can continue. Changes the checksum. Start from unmodified game scripts and use Mods or BATs as separate installation routes.
+
+Source and detailed reports:
+https://github.com/Houten-Chen/stellaris-crisis-ai-restoration

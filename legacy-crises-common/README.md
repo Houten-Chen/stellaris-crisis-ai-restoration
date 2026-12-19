@@ -230,3 +230,8 @@ The installer edits `events/crisis_events_1.txt`, `events/crisis_events_2.txt` a
 | Load a save with a completed crisis colony and no station | The next eligible monthly pulse builds once. Further pulses leave the friendly station intact. |
 
 **Limits.** Monthly recovery requires a surviving crisis colony. Earlier conquests in empty systems still require a new qualifying event. A planet that already lost its colony record needs a separate repair. A failed vanilla purge can still prevent a valid completion event. If a later Scourge module delays rebuilding the colony, it must call the shared check after successful reconstruction.
+
+
+## Separate statistics patch
+
+[Crisis Colony Census 0.1.0](CrisisColonyCensus.md) is a separate, independent patch for Scourge and Contingency colony statistics. It is not included in Legacy Crisis Starbases and is not required for construction repairs.

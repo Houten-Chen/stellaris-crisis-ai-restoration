@@ -4,18 +4,18 @@ Two independent mods for **Stellaris 4.6.2 (9281)**. Use either one or both. Nei
 
 | Package | Scope | Download |
 | --- | --- | --- |
-| **Bug Fixes** | Shared crisis starbase construction and recovery; Prethoryn colony conversion; portal identification, reinforcement scheduling and replacement constructors for all three extradimensional factions. No fleet order locks. | [scar_bugfixes-0.1.0.zip](scar_bugfixes-0.1.0.zip) |
-| **AI Changes** | Prethoryn transport-aware siege decisions (three jumps, 200 garrison strength); Contingency space-combat priority, protected garrisons and transport coordination; Contingency and extradimensional bombardment locks; idle extradimensional constructor assistance; removal of the Contingency army-count scheduling delay and twice-frequency army waves. | [scar_ai-0.1.4.zip](scar_ai-0.1.4.zip) |
+| **Bug Fixes** | Shared crisis starbase construction and recovery; Prethoryn colony conversion; portal identification, reinforcement scheduling and replacement constructors for all three extradimensional factions. Monthly Scourge/Contingency colony statistics and Scourge destruction snapshots. No fleet order locks. | [scar_bugfixes-0.1.1.zip](scar_bugfixes-0.1.1.zip) |
+| **AI Changes** | Prethoryn transport-aware siege decisions (three jumps, 200 garrison strength); Contingency space-combat priority, protected garrisons and transport coordination; Contingency and extradimensional bombardment locks; idle extradimensional constructor assistance; Scourge transport coordination and removal of its 140-army gate; removal of the Contingency army-count scheduling delay and twice-frequency Contingency army waves. | [scar_ai-0.1.5.zip](scar_ai-0.1.5.zip) |
 
 The AI package includes automatic lock cleanup and recovery for supported existing-save states. It adds no release-lock edict, manual toggle or new control event. The two packages separate bug fixes from optional behavior changes; they are not dependencies or upgrade stages.
 
-## AI Changes 0.1.4
+## Current versions
 
-Adds Contingency space-combat priority, aggressive core garrisons, nearest non-garrison transport escorts, cancellation of unwanted transport merge orders, and immediate coordination of new army waves. Only army reinforcement intervals are halved; wave sizes and combat-fleet intervals are unchanged. The tested scenario was confirmed in live play. See [Part III](../contingency/README.md) for exact behavior and limits.
+**AI Changes 0.1.5:** Scourge space-combat priority, unlocked approaches, actual-orbit waiting, safe bombardment/wait transitions and transport escorts. The three-jump/200-strength rule remains. The 140-army gate is removed; Scourge waves remain yearly with 20 armies. Contingency behavior is retained, with guarded missing escort targets. No stationary garrison maintenance is added to the Scourge.
 
-Update with the game closed and continue the same save. Existing siege timers and monthly discovery repair old assignments; transports use a daily watch after discovery. Already queued army arrivals retain their saved countdown, while later cycles use the shorter interval. No manual save editing or temporary mod removal is needed.
+**Bug Fixes 0.1.1:** monthly current-colony totals for the Contingency and Scourge, plus Scourge destruction history from consecutive monthly snapshots. The first month establishes a destruction baseline; old prototype false counts are discarded. Monthly sampling can miss an infestation created and destroyed between two snapshots. [Exact census rules](../legacy-crises-common/CrisisColonyCensus.md).
 
-Bug Fixes remains 0.1.0. Previous Prethoryn and extradimensional fixes are retained. The 0.1.4 Workshop upload is pending; this directory and ZIP are ready to upload.
+The latest gameplay and census changes were confirmed in live testing. Update with the game closed and continue the same save; no manual save edit or temporary AI-mod removal is needed. Both packages are ready here. Matching Workshop uploads are pending: [Bug Fixes](https://steamcommunity.com/sharedfiles/filedetails/?id=3856740852), [AI Changes](https://steamcommunity.com/sharedfiles/filedetails/?id=3856742129).
 
 ## Install locally
 
@@ -52,4 +52,4 @@ These mods change gameplay scripts and the checksum. They are version-targeted o
 
 The port was checked statically: balanced script blocks, complete custom event references, disjoint package paths and IDs, exact preservation of the installer-produced custom scripts and changed vanilla event bodies, and ZIP contents matching the published sources. Each package was checked alone and in combination. No unlock feature or extra behavior was added during conversion.
 
-**Current limits.** The local AI package is enabled and its corrected Contingency scripts load without reported script errors. An isolated clean-install test of selective vanilla event overrides remains outstanding. The latest Contingency revision was confirmed in a live scenario; broader combinations of routes and mods remain outside that observation. Prior successful extradimensional recovery is documented separately; it does not validate every crisis behavior.
+**Current limits.** The local AI package is enabled and its corrected Contingency scripts load without reported script errors. An isolated clean-install test of selective vanilla event overrides remains outstanding. The latest Scourge, Contingency and monthly-census revisions were confirmed in live scenarios; broader combinations of routes and mods remain outside that observation. Prior successful extradimensional recovery is documented separately; it does not validate every crisis behavior.

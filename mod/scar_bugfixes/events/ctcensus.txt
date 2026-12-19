@@ -1,0 +1,52 @@
+namespace = ctcensus
+
+# One galaxy-wide census per monthly pulse. No historical +1/-1 bookkeeping.
+event = {
+ id = ctcensus.1
+ hide_window = yes
+ is_triggered_only = yes
+ immediate = {
+  random_country = {
+   limit = { has_event_chain = ai_crisis_chain }
+   country_event = { id = ctcensus.2 }
+  }
+ }
+}
+
+# ROOT holds this month's snapshot; all countries with the chain receive it.
+country_event = {
+ id = ctcensus.2
+ hide_window = yes
+ is_triggered_only = yes
+ trigger = { has_event_chain = ai_crisis_chain }
+ immediate = {
+  set_variable = { which = ctcensus_total value = 0 }
+  every_country = {
+   limit = { is_country_type = ai_empire }
+   export_trigger_value_to_variable = {
+    trigger = count_owned_colony
+    parameters = {
+     limit = {
+      NOT = { is_planet_class = pc_ai }
+      exists = controller
+      controller = { is_same_value = prev.owner }
+     }
+    }
+    variable = ctcensus_owned
+    rounded = yes
+   }
+   root = { change_variable = { which = ctcensus_total value = prev.ctcensus_owned } }
+   clear_variable = ctcensus_owned
+  }
+  every_country = {
+   limit = { has_event_chain = ai_crisis_chain }
+   set_variable = { which = ctcensus_total value = root.ctcensus_total }
+   reset_event_chain_counter = { event_chain = ai_crisis_chain counter = assimilated_worlds }
+   add_event_chain_counter = {
+    event_chain = ai_crisis_chain
+    counter = assimilated_worlds
+    amount = ctcensus_total
+   }
+  }
+ }
+}

@@ -82,7 +82,7 @@ fleet_event = {
      limit = {
       NOT = {
        exists = event_target:ctga_guard
-       event_target:ctga_guard = {
+       event_target:ctga_guard? = {
         ctga_escort = yes
        }
       }
@@ -112,7 +112,7 @@ fleet_event = {
     if = {
      limit = {
       exists = event_target:ctga_guard
-      event_target:ctga_guard = {
+      event_target:ctga_guard? = {
        ctga_escort = yes
       }
      }

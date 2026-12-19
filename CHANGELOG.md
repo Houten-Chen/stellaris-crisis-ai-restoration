@@ -1,5 +1,9 @@
 # Changelog
 
+## AI Changes / integrated installer 0.1.5; Bug Fixes 0.1.1
+
+Port combat priority and approach recovery to the Scourge, retain the three-jump/200-strength policy, add transport coordination and remove its 140-army gate without changing yearly frequency or wave size. Guard missing escort targets for both crises. Add independent monthly colony census and Scourge destruction snapshots, retiring conversion-time destruction callbacks and contaminated prototype history. Live validation confirmed the final behavior. Publish Prethoryn Fleet Hold 0.1.3, Contingency Fleet Hold 0.1.3 and Crisis Colony Census 0.1.0; all chapter patches remain independent. Update both Mod packages, reports and installation guidance together.
+
 ## Contingency Fleet Hold 0.1.2 / AI Changes and integrated installer 0.1.4
 
 Prioritize visible hostile space targets before bombardment; keep vanilla garrisons aggressive and exclude them from siege locks and escort selection. Add daily transport coordination, interception of recurring merge orders, nearest non-garrison escort selection, native invasion behavior and immediate discovery after army-wave creation. Halve only army reinforcement intervals and their random components; preserve pending arrivals, wave size and combat-fleet schedules. Live scenario validation was confirmed by the tester. Update reports, independent/combined installers, AI mod ZIP and the crisis.2053 override manifest together. Bug Fixes remains unchanged.

@@ -1629,14 +1629,8 @@ carrier_event = {
 			owner = event_target:contingency
 			type = "robotic_defense_army"
 		}
-		every_country = {
-			limit = { has_event_chain = "ai_crisis_chain" }
-			add_event_chain_counter = {
-				event_chain = "ai_crisis_chain"
-				counter = "assimilated_worlds"
-				amount = 1
-			}
-		}
+		# Assimilated worlds are recomputed by the monthly ctcensus event.
+
 
         if = {
             limit = { is_colony = yes exists = owner owner = { is_same_value = event_target:contingency } }
@@ -1685,4 +1679,88 @@ country_event = {
             country_event = { id = lcrbase.1 }
         }
 	}
+}
+
+
+country_event = {
+	id = crisis.2042
+	title = "crisis.2042.name"
+	desc = "crisis.2042.desc"
+	picture = GFX_evt_ground_combat
+	show_sound = event_ground_battle
+	location = fromfrom
+
+	is_triggered_only = yes
+
+	trigger = {
+		from = { is_country_type = "ai_empire" }
+	}
+
+	immediate = {
+		FROMFROM = {
+			every_owned_pop_group = { kill_all_pop = yes } # Kill Custodians
+		}
+		# Assimilated worlds are recomputed by the monthly ctcensus event.
+
+	}
+
+	option = {
+		name = crisis.2042.c
+		fromfrom = {
+			destroy_colony = yes
+		}
+	}
+}
+
+
+carrier_event = {
+	id = crisis.215
+	hide_window = yes
+
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = { exists = orbital_defence }
+			destroy_fleet = orbital_defence
+			set_planet_flag = ruined_orbital_ring_planet
+			solar_system = {
+				spawn_megastructure = {
+					type = orbital_ring_ruined
+					planet = prev
+				}
+			}
+		}
+		carrier_event = { id = pscensus.3 }
+	}
+}
+
+
+carrier_event = {
+ id = crisis.216
+ hide_window = yes
+ is_triggered_only = yes
+ immediate = { carrier_event = { id = pscensus.4 } }
+}
+
+
+event = {
+ id = crisis.225
+ hide_window = yes
+ is_triggered_only = yes
+ # Retain the vanilla event ID; pscensus.1 owns the independent monthly pulse.
+ immediate = { }
+}
+
+
+system_event = {
+ id = crisis.220
+ hide_window = yes
+ is_triggered_only = yes
+ immediate = {
+  every_system_planet = {
+   limit = { is_planet_class = pc_infested }
+   carrier_event = { id = pscensus.4 }
+  }
+ }
 }
