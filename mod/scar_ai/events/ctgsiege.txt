@@ -43,6 +43,12 @@ fleet_event = {
     fleet_event = { id = ctgsiege.4 }
    }
    else_if = {
+    limit = { ctgsiege_space_targets = yes }
+    # Hand space combat back to the engine before any colony approach.
+    if = { limit = { has_fleet_flag = ctgsiege_active } fleet_event = { id = ctgsiege.3 } }
+    set_fleet_stance = aggressive
+   }
+   else_if = {
     limit = {
      NOT = { has_fleet_flag = ctgsiege_cleanup }
      OR = { is_disabled = no has_fleet_flag = ctgsiege_bombard_lock }
@@ -122,6 +128,7 @@ event = {
    limit = { is_country_type = ai_empire }
    every_owned_fleet = {
     limit = { is_ship_class = shipclass_military is_mobile = yes }
+    fleet_event = { id = ctgsiege.10 }
     fleet_event = { id = ctgsiege.1 }
    }
   }
@@ -145,7 +152,7 @@ fleet_event = {
   if = {
    limit = {
     has_fleet_flag = ctgsiege_bombard_lock
-    OR = { ctgsiege_enabled = no ctgsiege_line = no ctgsiege_bombing = no is_in_combat = yes }
+    OR = { ctgsiege_enabled = no ctgsiege_line = no ctgsiege_bombing = no ctgsiege_space_targets = yes is_in_combat = yes }
    }
    set_event_locked = no
    remove_fleet_flag = ctgsiege_bombard_lock
@@ -154,7 +161,7 @@ fleet_event = {
   if = {
    limit = {
     has_fleet_flag = ctgsiege_passive
-    OR = { ctgsiege_enabled = no ctgsiege_line = no ctgsiege_orbit = no is_in_combat = yes }
+    OR = { ctgsiege_enabled = no ctgsiege_line = no ctgsiege_orbit = no ctgsiege_space_targets = yes is_in_combat = yes }
    }
    remove_fleet_flag = ctgsiege_passive
    set_fleet_stance = aggressive
@@ -166,7 +173,7 @@ fleet_event = {
  id = ctgsiege.7
  hide_window = yes
  is_triggered_only = yes
- trigger = { is_in_combat = no }
+ trigger = { is_in_combat = no ctgsiege_line = yes ctgsiege_space_targets = no }
  immediate = {
   if = {
    limit = {
@@ -224,6 +231,7 @@ fleet_event = {
  trigger = {
   ctgsiege_enabled = yes
   ctgsiege_line = yes
+  ctgsiege_space_targets = no
   ctgsiege_orbit = yes
   is_in_combat = no
   OR = { is_disabled = no has_fleet_flag = ctgsiege_bombard_lock }
@@ -264,5 +272,32 @@ fleet_event = {
    }
    fleet_event = { id = ctgsiege.7 }
   }
+ }
+}
+
+# Vanilla garrisons keep their defensive assignment and aggressive stance.
+fleet_event = {
+ id = ctgsiege.10
+ hide_window = yes
+ is_triggered_only = yes
+ trigger = {
+  exists = owner owner = { is_country_type = ai_empire }
+  is_ship_class = shipclass_military is_garrison = yes
+  NOT = { has_fleet_flag = ctgsiege_guard_watch }
+ }
+ immediate = { fleet_event = { id = ctgsiege.11 } }
+}
+fleet_event = {
+ id = ctgsiege.11
+ hide_window = yes
+ is_triggered_only = yes
+ trigger = { exists = owner owner = { is_country_type = ai_empire } is_garrison = yes }
+ immediate = {
+  remove_fleet_flag = ctgsiege_guard_watch
+  set_timed_fleet_flag = { flag = ctgsiege_guard_watch days = 8 }
+  fleet_event = { id = ctgsiege.11 days = 3 }
+  fleet_event = { id = ctgsiege.6 }
+  if = { limit = { has_fleet_flag = ctgsiege_active is_in_combat = no } fleet_event = { id = ctgsiege.4 } }
+  set_fleet_stance = aggressive
  }
 }

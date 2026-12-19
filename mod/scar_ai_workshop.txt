@@ -1,13 +1,17 @@
-Stellaris Crisis AI Restoration - AI Changes
+Stellaris Crisis AI Optimization — 0.1.4
 
-Keeps crisis fleets on local conquest tasks, assists idle extradimensional constructors and removes the Contingency army scheduling threshold. Works with or without the Bug Fixes mod.
+Improves the behavior of the three original endgame crises. Works independently or alongside the Bug Fixes mod.
 
-Experimental. Ported from tested installer outputs. Behavior validation is ongoing; see the linked reports for tested cases and limits. Changes checksum. Start from unmodified game scripts. Do not combine with the BAT installation.
+Contingency update:
+- Clear hostile ships and starbases before bombarding colonies; resume space combat when new targets appear.
+- Keep core garrison fleets aggressive and exclude them from transport escorts.
+- Send transports toward the nearest eligible field fleet, cancel unwanted merge orders, and enable native local invasions when conditions permit.
+- Halve army reinforcement intervals only. Army wave sizes and combat-fleet reinforcement schedules are unchanged.
 
-Source and reports
-https://github.com/Houten-Chen/stellaris-crisis-ai-restoration/tree/main/mod
+Includes the previous Prethoryn and extradimensional AI improvements. The latest Contingency behavior was confirmed in live testing. Native pathfinding and invasion odds still apply; the mod does not guarantee every transport route is safe.
 
+Existing saves can continue. Already scheduled army arrivals keep their countdown; later waves use the new intervals. Keep the AI mod enabled in saves using its fleet locks.
 
-0.1.2: Fixes the monthly recovery scope for idle extradimensional fleets carrying obsolete orbit actions. Recovery was confirmed in-game on an existing save after habitat destruction. Applies to all three factions; includes the 0.1.1 siege cleanup improvements. Restart Stellaris after updating and allow a monthly pulse plus five days for eligible fleets to recover.
-
-0.1.3: Corrects premature Contingency locks during colony approaches. Fleets remain aggressive and unlocked while approaching, and lock only after actual bombardment starts. Existing premature locks recover automatically; missing approach orders are reissued. Includes all earlier fixes.
+Changes the checksum. Use the Mod installation or the BAT installation, not both.
+Source and detailed reports:
+https://github.com/Houten-Chen/stellaris-crisis-ai-restoration

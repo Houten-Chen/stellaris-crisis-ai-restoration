@@ -22,22 +22,48 @@ carrier_event = {
 		# Ghost Signal 2
 		else_if = {
 			limit = { has_global_flag = ghost_signal_2_flag }
-			carrier_event = { id = crisis.2053 days = 1600 random = 200 }
+			carrier_event = { id = crisis.2053 days = 800 random = 100 }
 		}
 		# Ghost Signal 3
 		else_if = {
 			limit = { has_global_flag = ghost_signal_3_flag }
-			carrier_event = { id = crisis.2053 days = 1300 random = 200 }
+			carrier_event = { id = crisis.2053 days = 650 random = 100 }
 		}
 		# Ghost Signal 4
 		else_if = {
 			limit = { has_global_flag = ghost_signal_4_flag }
-			carrier_event = { id = crisis.2053 days = 1000 random = 200 }
+			carrier_event = { id = crisis.2053 days = 500 random = 100 }
 		}
 		# Ghost Signal 5
 		else_if = {
 			limit = { has_global_flag = ghost_signal_5_flag }
-			carrier_event = { id = crisis.2053 days = 700 random = 200 }
+			carrier_event = { id = crisis.2053 days = 350 random = 100 }
 		}
+	}
+}
+
+
+carrier_event = {
+	id = crisis.2053
+	hide_window = yes
+
+	is_triggered_only = yes
+
+	trigger = {
+		is_planet_class = pc_ai
+		NOT = { has_planet_flag = machine_lair }
+		owner = { is_country_type = "ai_empire" }
+	}
+
+	immediate = {
+		owner = { save_event_target_as = AI_crisis }
+		create_ai_armies = yes
+        owner = {
+            every_owned_fleet = {
+                limit = { is_ship_class = shipclass_transport }
+                fleet_event = { id = ctga.2 }
+            }
+        }
+		carrier_event = { id = crisis.2052 }
 	}
 }

@@ -5,17 +5,17 @@ Two independent mods for **Stellaris 4.6.2 (9281)**. Use either one or both. Nei
 | Package | Scope | Download |
 | --- | --- | --- |
 | **Bug Fixes** | Shared crisis starbase construction and recovery; Prethoryn colony conversion; portal identification, reinforcement scheduling and replacement constructors for all three extradimensional factions. No fleet order locks. | [scar_bugfixes-0.1.0.zip](scar_bugfixes-0.1.0.zip) |
-| **AI Changes** | Prethoryn transport-aware siege decisions (three jumps, 200 garrison strength); Contingency and extradimensional bombardment locks; idle extradimensional constructor assistance; removal of the Contingency army-count scheduling delay. | [scar_ai-0.1.3.zip](scar_ai-0.1.3.zip) |
+| **AI Changes** | Prethoryn transport-aware siege decisions (three jumps, 200 garrison strength); Contingency space-combat priority, protected garrisons and transport coordination; Contingency and extradimensional bombardment locks; idle extradimensional constructor assistance; removal of the Contingency army-count scheduling delay and twice-frequency army waves. | [scar_ai-0.1.4.zip](scar_ai-0.1.4.zip) |
 
 The AI package includes automatic lock cleanup and recovery for supported existing-save states. It adds no release-lock edict, manual toggle or new control event. The two packages separate bug fixes from optional behavior changes; they are not dependencies or upgrade stages.
 
-## AI Changes 0.1.3
+## AI Changes 0.1.4
 
-Corrects premature Contingency event locks during colony approaches. Fleets approach aggressively without a lock, switch to passive in a real colony orbit, and lock only once bombardment is confirmed. Missing movement orders are reissued, and old premature locks are migrated automatically. The previous extradimensional recovery fix is retained; Bug Fixes remains unchanged. [Contingency details and evidence](../contingency/README.md#premature-lock-correction-011).
+Adds Contingency space-combat priority, aggressive core garrisons, nearest non-garrison transport escorts, cancellation of unwanted transport merge orders, and immediate coordination of new army waves. Only army reinforcement intervals are halved; wave sizes and combat-fleet intervals are unchanged. The tested scenario was confirmed in live play. See [Part III](../contingency/README.md) for exact behavior and limits.
 
-Update the AI package with the game closed and continue the same save. Existing Contingency watch timers normally migrate affected assignments within three days; monthly discovery covers interrupted chains. Do not disable the AI mod or release all fleet locks merely to upgrade.
+Update with the game closed and continue the same save. Existing siege timers and monthly discovery repair old assignments; transports use a daily watch after discovery. Already queued army arrivals retain their saved countdown, while later cycles use the shorter interval. No manual save editing or temporary mod removal is needed.
 
-Both mods are published: [Bug Fixes](https://steamcommunity.com/sharedfiles/filedetails/?id=3856740852) and [AI Changes](https://steamcommunity.com/sharedfiles/filedetails/?id=3856742129). The Contingency correction was uploaded to Workshop before the local version label was advanced to 0.1.3; the uploaded script content already includes the correction.
+Bug Fixes remains 0.1.0. Previous Prethoryn and extradimensional fixes are retained. The 0.1.4 Workshop upload is pending; this directory and ZIP are ready to upload.
 
 ## Install locally
 
@@ -52,4 +52,4 @@ These mods change gameplay scripts and the checksum. They are version-targeted o
 
 The port was checked statically: balanced script blocks, complete custom event references, disjoint package paths and IDs, exact preservation of the installer-produced custom scripts and changed vanilla event bodies, and ZIP contents matching the published sources. Each package was checked alone and in combination. No unlock feature or extra behavior was added during conversion.
 
-**Current limits.** The local AI package is enabled and its corrected Contingency scripts load without reported script errors. An isolated clean-install test of selective vanilla event overrides, and live post-correction Contingency movement/combat validation, remain outstanding. Prior successful extradimensional recovery is documented separately; it does not validate every crisis behavior.
+**Current limits.** The local AI package is enabled and its corrected Contingency scripts load without reported script errors. An isolated clean-install test of selective vanilla event overrides remains outstanding. The latest Contingency revision was confirmed in a live scenario; broader combinations of routes and mods remain outside that observation. Prior successful extradimensional recovery is documented separately; it does not validate every crisis behavior.

@@ -1,0 +1,38 @@
+ctga_transport = {
+ exists = owner
+ exists = controller
+ owner = { is_country_type = ai_empire }
+ controller = { is_same_value = root.owner }
+ is_ship_class = shipclass_transport
+ exists = solar_system
+}
+# ROOT remains the transport fleet. Do not send it through hostile stations.
+ctga_clear_system = {
+ NOT = {
+  any_fleet_in_system = {
+   is_ship_class = shipclass_military
+   exists = owner
+   is_cloaked = no
+   owner = { is_hostile = root.owner }
+  }
+ }
+ NOT = { any_starbase_in_system = { exists = owner owner = { is_hostile = root.owner } } }
+}
+ctga_colony = {
+ is_colony = yes
+ exists = owner
+ exists = controller
+ owner = { is_hostile = root.owner }
+ controller = { is_hostile = root.owner }
+ NOT = { has_planet_flag = exile_planet }
+}
+ctga_escort = {
+ is_garrison = no
+ is_ship_class = shipclass_military
+ is_mobile = yes
+ exists = owner
+ owner = { is_same_value = root.owner }
+ exists = controller
+ controller = { is_same_value = root.owner }
+ exists = solar_system
+}

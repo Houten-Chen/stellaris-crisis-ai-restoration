@@ -66,5 +66,9 @@
   "crisis.2611": {
     "vanilla_file": "events/crisis_events_3.txt",
     "package": "scar_bugfixes"
+  },
+  "crisis.2053": {
+    "vanilla_file": "events/crisis_events_3.txt",
+    "package": "scar_ai"
   }
 }

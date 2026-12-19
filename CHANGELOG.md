@@ -1,5 +1,9 @@
 # Changelog
 
+## Contingency Fleet Hold 0.1.2 / AI Changes and integrated installer 0.1.4
+
+Prioritize visible hostile space targets before bombardment; keep vanilla garrisons aggressive and exclude them from siege locks and escort selection. Add daily transport coordination, interception of recurring merge orders, nearest non-garrison escort selection, native invasion behavior and immediate discovery after army-wave creation. Halve only army reinforcement intervals and their random components; preserve pending arrivals, wave size and combat-fleet schedules. Live scenario validation was confirmed by the tester. Update reports, independent/combined installers, AI mod ZIP and the crisis.2053 override manifest together. Bug Fixes remains unchanged.
+
 ## Contingency Fleet Hold 0.1.1 / AI Changes and integrated installer 0.1.3
 
 Fix premature Contingency locks on colony approach. Separate an aggressive unlocked approach from passive actual orbit and confirmed bombardment locking. Recover old active locks before disabled-state checks, reissue missing movement orders, and guard cleanup callbacks. Defer order clearing during combat while retaining the watch timer. Add fourteen parsed-script regression checks and document the observed failure and live-validation limit. Update standalone/integrated BATs and AI mod sources/ZIP together; preserve backup namespaces and saved event IDs. Bug Fixes and extradimensional scripts are unchanged.

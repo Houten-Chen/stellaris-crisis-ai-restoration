@@ -1,0 +1,140 @@
+namespace = ctga
+
+event = {
+ id = ctga.1
+ hide_window = yes
+ is_triggered_only = yes
+ immediate = {
+  every_country = {
+   limit = { is_country_type = ai_empire }
+   every_owned_fleet = {
+    limit = { is_ship_class = shipclass_transport }
+    fleet_event = { id = ctga.2 }
+   }
+  }
+ }
+}
+fleet_event = {
+ id = ctga.2
+ hide_window = yes
+ is_triggered_only = yes
+ trigger = { ctga_transport = yes NOT = { has_fleet_flag = ctga_watch } }
+ immediate = { fleet_event = { id = ctga.3 } }
+}
+fleet_event = {
+ id = ctga.3
+ hide_window = yes
+ is_triggered_only = yes
+ trigger = { ctga_transport = yes }
+ immediate = {
+  remove_fleet_flag = ctga_watch
+  set_timed_fleet_flag = { flag = ctga_watch days = 3 }
+  # Never clear a live battle or try to teleport transports out of it.
+  if = {
+   limit = { is_in_combat = no is_disabled = no }
+   # The engine may issue a fresh interstellar merge after our previous tick.
+   # Stance changes and removal of auto-movement do not cancel that order.
+   if = {
+    limit = { has_fleet_order = merge_fleet_order }
+    clear_orders = yes
+    clear_fleet_actions = this
+    remove_auto_move_target = yes
+    remove_fleet_flag = ctga_following
+    remove_fleet_flag = ctga_landing
+    remove_fleet_flag = ctga_danger
+   }
+   if = {
+    limit = { solar_system = { ctga_clear_system = no } }
+    if = {
+     limit = { NOT = { has_fleet_flag = ctga_danger } NOT = { has_fleet_order = evade_hostiles_order } }
+     remove_auto_move_target = yes
+     clear_orders = yes
+     clear_fleet_actions = this
+    }
+    set_fleet_flag = ctga_danger
+    set_fleet_stance = evasive
+    remove_fleet_flag = ctga_following
+    remove_fleet_flag = ctga_landing
+   }
+   else_if = {
+    limit = { solar_system = { any_system_planet = { ctga_colony = yes } } }
+    remove_fleet_flag = ctga_danger
+    # Native aggressive transport stance selects legal, favorable invasions.
+    # Preserve an already issued landing order; do not restart it every day.
+    if = {
+     limit = { NOT = { has_fleet_flag = ctga_landing } }
+     remove_auto_move_target = yes
+     if = {
+      limit = { NOT = { has_fleet_order = land_armies_order } }
+      clear_orders = yes
+      clear_fleet_actions = this
+     }
+     set_fleet_flag = ctga_landing
+    }
+    set_fleet_stance = aggressive
+    remove_fleet_flag = ctga_following
+   }
+   else = {
+    remove_fleet_flag = ctga_danger
+    remove_fleet_flag = ctga_landing
+    # Keep the chosen field fleet until it disappears or ceases to qualify.
+    if = {
+     limit = {
+      NOT = {
+       exists = event_target:ctga_guard
+       event_target:ctga_guard = {
+        ctga_escort = yes
+       }
+      }
+     }
+    solar_system = {
+     if = {
+      limit = { any_fleet_in_system = { ctga_escort = yes } }
+      random_fleet_in_system = {
+       limit = { ctga_escort = yes }
+       save_event_target_as = ctga_guard
+      }
+     }
+     else = {
+      closest_system = {
+       min_steps = 1
+       max_steps = 1000
+       use_bypasses = no
+       limit = { any_fleet_in_system = { ctga_escort = yes } }
+       random_fleet_in_system = {
+        limit = { ctga_escort = yes }
+        save_event_target_as = ctga_guard
+       }
+      }
+     }
+    }
+    }
+    if = {
+     limit = {
+      exists = event_target:ctga_guard
+      event_target:ctga_guard = {
+       ctga_escort = yes
+      }
+     }
+     set_fleet_stance = evasive
+     if = {
+      limit = { NOT = { has_fleet_flag = ctga_following } }
+      clear_orders = yes
+      clear_fleet_actions = this
+     }
+     auto_follow_fleet = { target = event_target:ctga_guard attack_fleet = no }
+     set_fleet_flag = ctga_following
+    }
+    else = {
+     # No reachable field fleet exists: wait rather than select a garrison.
+     remove_auto_move_target = yes
+     clear_orders = yes
+     clear_fleet_actions = this
+     set_fleet_stance = passive
+     remove_fleet_flag = ctga_following
+    }
+   }
+  }
+  fleet_event = { id = ctga.3 days = 1 }
+ }
+}

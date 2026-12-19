@@ -1,6 +1,7 @@
 # All checks below are evaluated from a military fleet event.
 ctgsiege_enabled = { always = yes }
 ctgsiege_line = {
+ is_garrison = no
  exists = owner
  exists = controller
  owner = { is_country_type = ai_empire }
@@ -38,6 +39,17 @@ ctgsiege_bombing = {
    ctgsiege_colony = yes
    has_orbital_bombardment = yes
    any_fleet_in_orbit = { is_same_value = root }
+  }
+ }
+}
+
+# Fleet scope. Every visible hostile space fleet counts, including transports.
+ctgsiege_space_targets = {
+ exists = solar_system
+ solar_system = {
+  OR = {
+   any_fleet_in_system = { exists = owner is_cloaked = no owner = { is_hostile = root.owner } }
+   any_starbase_in_system = { exists = owner owner = { is_hostile = root.owner } }
   }
  }
 }

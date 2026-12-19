@@ -35,6 +35,8 @@ class Sim:
         self.combat = False
         self.disabled = False
         self.enabled = True
+        self.space_targets = False
+        self.garrison = False
         self.stance = 'aggressive'
         self.orders = []
         self.actions = []
@@ -55,7 +57,10 @@ class Sim:
         if k == 'is_in_combat': return self.combat == (v == 'yes')
         if k == 'is_disabled': return (self.disabled or self.locked) == (v == 'yes')
         if k == 'ctgsiege_enabled': return self.enabled == (v == 'yes')
-        if k == 'ctgsiege_line': return v == 'yes'
+        if k == 'ctgsiege_line': return (not self.garrison) == (v == 'yes')
+        if k == 'ctgsiege_space_targets': return self.space_targets == (v == 'yes')
+        if k == 'is_garrison': return self.garrison == (v == 'yes')
+        if k == 'is_ship_class': return v == 'shipclass_military'
         if k == 'ctgsiege_colony': return (scope in self.worlds) == (v == 'yes')
         if k in TRIGGERS: return self.test(TRIGGERS[k], scope) == (v == 'yes')
         if k == 'exists': return self.target in self.worlds if v.startswith('event_target:') else True
@@ -209,5 +214,17 @@ class Checks(unittest.TestCase):
         s = self.bombard();n = len(s.scheduled)
         for _ in range(10):s.run('ctgsiege.9')
         self.assertEqual(len(s.scheduled), n)
+
+    def test_enemy_space_target_prevents_approach(self):
+        s=Sim();s.space_targets=True;s.run('ctgsiege.1')
+        self.assertFalse(s.locked);self.assertFalse(s.actions);self.assertEqual(s.stance,'aggressive')
+    def test_new_space_target_releases_bombardment(self):
+        s=self.bombard();s.space_targets=True;s.tick()
+        self.assertFalse(s.locked);self.assertFalse(s.actions);self.assertEqual(s.stance,'aggressive')
+        s.space_targets=False;s.tick();self.assertTrue(s.actions);self.assertFalse(s.locked)
+    def test_garrison_is_released_and_excluded(self):
+        s=self.bombard();s.garrison=True;s.run('ctgsiege.10')
+        self.assertFalse(s.locked);self.assertEqual(s.stance,'aggressive');self.assertFalse(s.actions)
+        s.run('ctgsiege.8');self.assertFalse(s.locked);self.assertEqual(s.stance,'aggressive')
 
 if __name__ == '__main__': unittest.main()
