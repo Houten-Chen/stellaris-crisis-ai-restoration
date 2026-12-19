@@ -1,5 +1,9 @@
 # Changelog
 
+## Contingency Fleet Hold 0.1.1 / AI Changes and integrated installer 0.1.3
+
+Fix premature Contingency locks on colony approach. Separate an aggressive unlocked approach from passive actual orbit and confirmed bombardment locking. Recover old active locks before disabled-state checks, reissue missing movement orders, and guard cleanup callbacks. Defer order clearing during combat while retaining the watch timer. Add fourteen parsed-script regression checks and document the observed failure and live-validation limit. Update standalone/integrated BATs and AI mod sources/ZIP together; preserve backup namespaces and saved event IDs. Bug Fixes and extradimensional scripts are unchanged.
+
 ## Extradimensional Fleet AI / AI Changes / integrated installer 0.1.2
 
 Fix the global-to-fleet scope transition in monthly stale-action recovery. The global event calls fleet event `roxsiege.17` before evaluating predicates that use `ROOT.owner`; the existing five-day recheck and once-per-fleet cleanup remain unchanged. In-game testing confirmed recovery of three stuck fleets whose queued actions targeted deleted habitat planets. Update standalone and integrated BATs, AI mod sources and ZIP together. Diagnostic logging is excluded from releases. Bug Fixes remains 0.1.0.

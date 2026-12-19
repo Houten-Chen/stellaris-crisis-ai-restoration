@@ -20,3 +20,24 @@ ctgsiege_colony = {
 ctgsiege_local = {
  solar_system = { any_system_planet = { ctgsiege_colony = yes } }
 }
+
+# Actual local orbit and bombardment, never just a queued action or a route flag.
+ctgsiege_orbit = {
+ exists = solar_system
+ solar_system = {
+  any_system_planet = {
+   ctgsiege_colony = yes
+   any_fleet_in_orbit = { is_same_value = root }
+  }
+ }
+}
+ctgsiege_bombing = {
+ exists = solar_system
+ solar_system = {
+  any_system_planet = {
+   ctgsiege_colony = yes
+   has_orbital_bombardment = yes
+   any_fleet_in_orbit = { is_same_value = root }
+  }
+ }
+}

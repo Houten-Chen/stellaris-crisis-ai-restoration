@@ -2,10 +2,12 @@ Stellaris Crisis AI Restoration - AI Changes
 
 Keeps crisis fleets on local conquest tasks, assists idle extradimensional constructors and removes the Contingency army scheduling threshold. Works with or without the Bug Fixes mod.
 
-Experimental. Ported from tested installer outputs. Mod loading has not yet been tested in a live campaign. Changes checksum. Start from unmodified game scripts. Do not combine with the BAT installation.
+Experimental. Ported from tested installer outputs. Behavior validation is ongoing; see the linked reports for tested cases and limits. Changes checksum. Start from unmodified game scripts. Do not combine with the BAT installation.
 
 Source and reports
 https://github.com/Houten-Chen/stellaris-crisis-ai-restoration/tree/main/mod
 
 
 0.1.2: Fixes the monthly recovery scope for idle extradimensional fleets carrying obsolete orbit actions. Recovery was confirmed in-game on an existing save after habitat destruction. Applies to all three factions; includes the 0.1.1 siege cleanup improvements. Restart Stellaris after updating and allow a monthly pulse plus five days for eligible fleets to recover.
+
+0.1.3: Corrects premature Contingency locks during colony approaches. Fleets remain aggressive and unlocked while approaching, and lock only after actual bombardment starts. Existing premature locks recover automatically; missing approach orders are reissued. Includes all earlier fixes.

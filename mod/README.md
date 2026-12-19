@@ -5,17 +5,17 @@ Two independent mods for **Stellaris 4.6.2 (9281)**. Use either one or both. Nei
 | Package | Scope | Download |
 | --- | --- | --- |
 | **Bug Fixes** | Shared crisis starbase construction and recovery; Prethoryn colony conversion; portal identification, reinforcement scheduling and replacement constructors for all three extradimensional factions. No fleet order locks. | [scar_bugfixes-0.1.0.zip](scar_bugfixes-0.1.0.zip) |
-| **AI Changes** | Prethoryn transport-aware siege decisions (three jumps, 200 garrison strength); Contingency and extradimensional bombardment locks; idle extradimensional constructor assistance; removal of the Contingency army-count scheduling delay. | [scar_ai-0.1.2.zip](scar_ai-0.1.2.zip) |
+| **AI Changes** | Prethoryn transport-aware siege decisions (three jumps, 200 garrison strength); Contingency and extradimensional bombardment locks; idle extradimensional constructor assistance; removal of the Contingency army-count scheduling delay. | [scar_ai-0.1.3.zip](scar_ai-0.1.3.zip) |
 
-The AI package retains the existing lock transitions and normal completion cleanup. It adds no release-lock edict, manual toggle or new control event. The two packages separate bug fixes from optional behavior changes; they are not dependencies or upgrade stages.
+The AI package includes automatic lock cleanup and recovery for supported existing-save states. It adds no release-lock edict, manual toggle or new control event. The two packages separate bug fixes from optional behavior changes; they are not dependencies or upgrade stages.
 
-## AI Changes 0.1.2
+## AI Changes 0.1.3
 
-Corrects the monthly recovery scope: a dedicated fleet event binds ROOT before evaluating recovery conditions. Recovery was confirmed in-game on an existing save containing three stuck fleets with deleted habitat targets. Also includes complete extradimensional siege cleanup and a guarded, once-per-fleet recovery for eligible idle fleets carrying stale actions. Covers Unbidden, Aberrant and Vehement; no changes to the Bug Fixes package. [Repair details and evidence](../unbidden/README.md#4-stale-orbit-recovery-012).
+Corrects premature Contingency event locks during colony approaches. Fleets approach aggressively without a lock, switch to passive in a real colony orbit, and lock only once bombardment is confirmed. Missing movement orders are reissued, and old premature locks are migrated automatically. The previous extradimensional recovery fix is retained; Bug Fixes remains unchanged. [Contingency details and evidence](../contingency/README.md#premature-lock-correction-011).
 
-Replace the AI package files with the game closed, then continue the same save. Do not disable the AI mod or release its locks just to upgrade. Monthly recovery requires the engine to report the fleet as idle and may take a monthly pulse plus five days; it is not a guarantee that every historical stuck state will recover.
+Update the AI package with the game closed and continue the same save. Existing Contingency watch timers normally migrate affected assignments within three days; monthly discovery covers interrupted chains. Do not disable the AI mod or release all fleet locks merely to upgrade.
 
-Both mods have been published: [Bug Fixes](https://steamcommunity.com/sharedfiles/filedetails/?id=3856740852) and [AI Changes](https://steamcommunity.com/sharedfiles/filedetails/?id=3856742129). The 0.1.2 Workshop upload is pending; this repository already contains the updated sources and ZIP.
+Both mods are published: [Bug Fixes](https://steamcommunity.com/sharedfiles/filedetails/?id=3856740852) and [AI Changes](https://steamcommunity.com/sharedfiles/filedetails/?id=3856742129). The Contingency correction was uploaded to Workshop before the local version label was advanced to 0.1.3; the uploaded script content already includes the correction.
 
 ## Install locally
 
@@ -52,4 +52,4 @@ These mods change gameplay scripts and the checksum. They are version-targeted o
 
 The port was checked statically: balanced script blocks, complete custom event references, disjoint package paths and IDs, exact preservation of the installer-produced custom scripts and changed vanilla event bodies, and ZIP contents matching the published sources. Each package was checked alone and in combination. No unlock feature or extra behavior was added during conversion.
 
-**The mod packaging and selective event loading have not yet been validated in a running Stellaris campaign.** Prior installer tests and earlier gameplay observations are described in the reports; they do not substitute for testing this loading route. Treat both packages as experimental pending an in-game smoke test.
+**Current limits.** The local AI package is enabled and its corrected Contingency scripts load without reported script errors. An isolated clean-install test of selective vanilla event overrides, and live post-correction Contingency movement/combat validation, remain outstanding. Prior successful extradimensional recovery is documented separately; it does not validate every crisis behavior.

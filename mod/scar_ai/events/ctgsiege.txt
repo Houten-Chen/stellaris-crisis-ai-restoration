@@ -1,12 +1,13 @@
 namespace = ctgsiege
 
-# Start one timer per military fleet. Reuse the monthly pulse only for discovery and recovery.
+# Discovery only. The recurring timer belongs exclusively to ctgsiege.2.
 fleet_event = {
  id = ctgsiege.1
  hide_window = yes
  is_triggered_only = yes
  trigger = {
   NOT = { has_fleet_flag = ctgsiege_watch }
+  NOT = { has_fleet_flag = ctgsiege_cleanup }
   OR = {
    has_fleet_flag = ctgsiege_active
    AND = { ctgsiege_enabled = yes ctgsiege_line = yes ctgsiege_local = yes }
@@ -15,32 +16,49 @@ fleet_event = {
  immediate = { fleet_event = { id = ctgsiege.2 } }
 }
 
-# Only this event owns the recurring timer. Resolve the current target before changing orders.
 fleet_event = {
  id = ctgsiege.2
  hide_window = yes
  is_triggered_only = yes
  immediate = {
-  if = { limit = { has_fleet_flag = ctgsiege_watch } remove_fleet_flag = ctgsiege_watch }
+  remove_fleet_flag = ctgsiege_watch
+  # Undo legacy premature locks before testing is_disabled.
+  fleet_event = { id = ctgsiege.6 }
   if = {
-   limit = { ctgsiege_enabled = yes ctgsiege_line = yes ctgsiege_local = yes }
+   limit = {
+    OR = {
+     has_fleet_flag = ctgsiege_active
+     AND = { ctgsiege_enabled = yes ctgsiege_line = yes ctgsiege_local = yes }
+    }
+   }
    set_timed_fleet_flag = { flag = ctgsiege_watch days = 8 }
    fleet_event = { id = ctgsiege.2 days = 3 }
    if = {
-    limit = { is_in_combat = no is_disabled = no }
-    # Preserve the destination in transit and in orbit. Prefer an existing bombardment on discovery.
+    limit = { is_in_combat = yes }
+    # Keep the assignment, but never clear orders during combat.
+    remove_fleet_flag = ctgsiege_course
+   }
+   else_if = {
+    limit = { NOT = { AND = { ctgsiege_enabled = yes ctgsiege_line = yes ctgsiege_local = yes } } }
+    fleet_event = { id = ctgsiege.4 }
+   }
+   else_if = {
+    limit = {
+     NOT = { has_fleet_flag = ctgsiege_cleanup }
+     OR = { is_disabled = no has_fleet_flag = ctgsiege_bombard_lock }
+    }
     solar_system = {
      if = {
-      limit = { any_system_planet = { ctgsiege_colony = yes has_planet_flag = ctgsiege_pin@root } }
+      limit = { any_system_planet = { ctgsiege_colony = yes any_fleet_in_orbit = { is_same_value = root } } }
       random_system_planet = {
-       limit = { ctgsiege_colony = yes has_planet_flag = ctgsiege_pin@root }
+       limit = { ctgsiege_colony = yes any_fleet_in_orbit = { is_same_value = root } }
        save_event_target_as = ctgsiege_target
       }
      }
      else_if = {
-      limit = { any_system_planet = { ctgsiege_colony = yes any_fleet_in_orbit = { is_same_value = root } } }
+      limit = { any_system_planet = { ctgsiege_colony = yes has_planet_flag = ctgsiege_pin@root } }
       random_system_planet = {
-       limit = { ctgsiege_colony = yes any_fleet_in_orbit = { is_same_value = root } }
+       limit = { ctgsiege_colony = yes has_planet_flag = ctgsiege_pin@root }
        save_event_target_as = ctgsiege_target
       }
      }
@@ -53,28 +71,27 @@ fleet_event = {
     }
     fleet_event = { id = ctgsiege.7 }
    }
-   else = {
-    # Require a fresh route after combat. Never issue movement orders during combat.
-    if = { limit = { has_fleet_flag = ctgsiege_course } remove_fleet_flag = ctgsiege_course }
-   }
-  }
-  else_if = {
-   limit = { has_fleet_flag = ctgsiege_active }
-   fleet_event = { id = ctgsiege.4 }
   }
  }
 }
 
-# Synchronous cleanup shared by retarget and final release. Never queue a timer here.
+# Guard callbacks before removing a route; never interfere with a live battle.
 fleet_event = {
  id = ctgsiege.3
  hide_window = yes
  is_triggered_only = yes
+ trigger = { is_in_combat = no }
  immediate = {
+  set_timed_fleet_flag = { flag = ctgsiege_cleanup days = 2 }
   if = { limit = { has_fleet_flag = ctgsiege_active } set_event_locked = no }
+  remove_fleet_flag = ctgsiege_bombard_lock
+  remove_fleet_flag = ctgsiege_passive
+  remove_fleet_flag = ctgsiege_course
+  remove_fleet_flag = ctgsiege_active
+  remove_fleet_flag = ctgsiege_managed
+  clear_orders = yes
   clear_fleet_actions = this
   remove_auto_move_target = yes
-  if = { limit = { is_in_combat = no } clear_orders = yes }
   if = {
    limit = { exists = solar_system }
    solar_system = {
@@ -84,8 +101,7 @@ fleet_event = {
     }
    }
   }
-  remove_fleet_flag = ctgsiege_course
-  remove_fleet_flag = ctgsiege_active
+  if = { limit = { exists = owner owner = { is_country_type = ai_empire } } set_fleet_stance = aggressive }
  }
 }
 
@@ -94,67 +110,7 @@ fleet_event = {
  hide_window = yes
  is_triggered_only = yes
  trigger = { has_fleet_flag = ctgsiege_active }
- immediate = {
-  fleet_event = { id = ctgsiege.3 }
-  if = { limit = { exists = owner owner = { is_country_type = ai_empire } } set_fleet_stance = aggressive }
- }
-}
-
-fleet_event = {
- id = ctgsiege.7
- hide_window = yes
- is_triggered_only = yes
- immediate = {
-  if = {
-   limit = {
-    exists = event_target:ctgsiege_target
-    event_target:ctgsiege_target = {
-     ctgsiege_colony = yes
-     solar_system = { is_same_value = root.solar_system }
-    }
-   }
-   if = {
-    limit = {
-     has_fleet_flag = ctgsiege_active
-     event_target:ctgsiege_target = {
-      has_planet_flag = ctgsiege_pin@root
-      OR = {
-       root = { has_fleet_flag = ctgsiege_course }
-       AND = {
-        has_orbital_bombardment = yes
-        any_fleet_in_orbit = { is_same_value = root }
-       }
-      }
-     }
-    }
-    # Renew only the pin. Never clear a working bombardment on a timer.
-    event_target:ctgsiege_target = {
-     remove_planet_flag = ctgsiege_pin@root
-     set_timed_planet_flag = { flag = ctgsiege_pin@root days = 90 }
-    }
-   }
-   else = {
-    fleet_event = { id = ctgsiege.3 }
-    event_target:ctgsiege_target = { set_timed_planet_flag = { flag = ctgsiege_pin@root days = 90 } }
-    set_fleet_bombardment_stance = armageddon
-    queue_actions = { move_to = event_target:ctgsiege_target orbit_planet = event_target:ctgsiege_target }
-    fleet_event = { id = ctgsiege.8 }
-   }
-  }
-  else = { fleet_event = { id = ctgsiege.4 } }
- }
-}
-
-fleet_event = {
- id = ctgsiege.8
- hide_window = yes
- is_triggered_only = yes
- immediate = {
-  set_fleet_stance = passive
-  set_fleet_flag = ctgsiege_active
-  set_fleet_flag = ctgsiege_course
-  set_event_locked = yes
- }
+ immediate = { fleet_event = { id = ctgsiege.3 } }
 }
 
 event = {
@@ -168,6 +124,145 @@ event = {
     limit = { is_ship_class = shipclass_military is_mobile = yes }
     fleet_event = { id = ctgsiege.1 }
    }
+  }
+ }
+}
+
+# Migrate existing assignments and release an orbit lock when bombardment ends.
+# No orders are cleared here, including during a combat interruption.
+fleet_event = {
+ id = ctgsiege.6
+ hide_window = yes
+ is_triggered_only = yes
+ immediate = {
+  if = {
+   limit = { has_fleet_flag = ctgsiege_active NOT = { has_fleet_flag = ctgsiege_managed } }
+   set_event_locked = no
+   set_fleet_flag = ctgsiege_managed
+   remove_fleet_flag = ctgsiege_course
+   set_fleet_stance = aggressive
+  }
+  if = {
+   limit = {
+    has_fleet_flag = ctgsiege_bombard_lock
+    OR = { ctgsiege_enabled = no ctgsiege_line = no ctgsiege_bombing = no is_in_combat = yes }
+   }
+   set_event_locked = no
+   remove_fleet_flag = ctgsiege_bombard_lock
+   remove_fleet_flag = ctgsiege_course
+  }
+  if = {
+   limit = {
+    has_fleet_flag = ctgsiege_passive
+    OR = { ctgsiege_enabled = no ctgsiege_line = no ctgsiege_orbit = no is_in_combat = yes }
+   }
+   remove_fleet_flag = ctgsiege_passive
+   set_fleet_stance = aggressive
+  }
+ }
+}
+
+fleet_event = {
+ id = ctgsiege.7
+ hide_window = yes
+ is_triggered_only = yes
+ trigger = { is_in_combat = no }
+ immediate = {
+  if = {
+   limit = {
+    exists = event_target:ctgsiege_target
+    event_target:ctgsiege_target = {
+     ctgsiege_colony = yes
+     solar_system = { is_same_value = root.solar_system }
+    }
+   }
+   if = {
+    limit = { event_target:ctgsiege_target = { any_fleet_in_orbit = { is_same_value = root } } }
+    # Retain a real orbit intact; changing stance does not clear its actions.
+    set_fleet_flag = ctgsiege_active
+    set_fleet_flag = ctgsiege_managed
+    remove_fleet_flag = ctgsiege_course
+    solar_system = {
+     every_system_planet = {
+      limit = { has_planet_flag = ctgsiege_pin@root NOT = { is_same_value = event_target:ctgsiege_target } }
+      remove_planet_flag = ctgsiege_pin@root
+     }
+    }
+    event_target:ctgsiege_target = { set_timed_planet_flag = { flag = ctgsiege_pin@root days = 90 } }
+    set_fleet_bombardment_stance = armageddon
+    fleet_event = { id = ctgsiege.8 }
+   }
+   else_if = {
+    limit = {
+     has_fleet_flag = ctgsiege_managed
+     has_fleet_flag = ctgsiege_course
+     event_target:ctgsiege_target = { has_planet_flag = ctgsiege_pin@root }
+     OR = { has_fleet_order = move_to_system_point_order has_fleet_order = orbit_planet_order }
+    }
+    # A route flag alone is not proof that its movement order still exists.
+    event_target:ctgsiege_target = { set_timed_planet_flag = { flag = ctgsiege_pin@root days = 90 } }
+   }
+   else = {
+    fleet_event = { id = ctgsiege.3 }
+    event_target:ctgsiege_target = { set_timed_planet_flag = { flag = ctgsiege_pin@root days = 90 } }
+    set_fleet_flag = ctgsiege_active
+    set_fleet_flag = ctgsiege_managed
+    set_timed_fleet_flag = { flag = ctgsiege_course days = 30 }
+    set_fleet_bombardment_stance = armageddon
+    queue_actions = { move_to = event_target:ctgsiege_target orbit_planet = event_target:ctgsiege_target }
+   }
+  }
+  else = { fleet_event = { id = ctgsiege.4 } }
+ }
+}
+
+# A queued orbit does not qualify. Apply the lock only to actual bombardment.
+fleet_event = {
+ id = ctgsiege.8
+ hide_window = yes
+ is_triggered_only = yes
+ trigger = {
+  ctgsiege_enabled = yes
+  ctgsiege_line = yes
+  ctgsiege_orbit = yes
+  is_in_combat = no
+  OR = { is_disabled = no has_fleet_flag = ctgsiege_bombard_lock }
+ }
+ immediate = {
+  if = {
+   limit = { NOT = { has_fleet_flag = ctgsiege_passive } }
+   set_fleet_stance = passive
+   set_fleet_flag = ctgsiege_passive
+  }
+  if = {
+   limit = { ctgsiege_bombing = yes NOT = { has_fleet_flag = ctgsiege_bombard_lock } }
+   set_fleet_flag = ctgsiege_bombard_lock
+   set_event_locked = yes
+  }
+ }
+}
+
+# Orbit hooks update state without starting another recurring timer.
+fleet_event = {
+ id = ctgsiege.9
+ hide_window = yes
+ is_triggered_only = yes
+ trigger = {
+  NOT = { has_fleet_flag = ctgsiege_cleanup }
+  OR = { has_fleet_flag = ctgsiege_active AND = { ctgsiege_enabled = yes ctgsiege_line = yes } }
+ }
+ immediate = {
+  fleet_event = { id = ctgsiege.6 }
+  fleet_event = { id = ctgsiege.1 }
+  if = {
+   limit = { ctgsiege_enabled = yes ctgsiege_line = yes ctgsiege_orbit = yes is_in_combat = no }
+   solar_system = {
+    random_system_planet = {
+     limit = { ctgsiege_colony = yes any_fleet_in_orbit = { is_same_value = root } }
+     save_event_target_as = ctgsiege_target
+    }
+   }
+   fleet_event = { id = ctgsiege.7 }
   }
  }
 }

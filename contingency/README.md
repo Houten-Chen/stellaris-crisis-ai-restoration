@@ -1,8 +1,8 @@
 # Part III — The Contingency
 
-**Contingency Fleet Hold 0.1.0** · Standalone Windows patch for Stellaris 4.6.2 (9281) · Experimental · Changes the checksum
+**Contingency Fleet Hold 0.1.1** · Standalone Windows patch for Stellaris 4.6.2 (9281) · Experimental · Changes the checksum
 
-[Download the BAT](./ContingencyFleetHold-0.1.0.bat) · [Installation and removal](#installation-and-removal)
+[Download the BAT](./ContingencyFleetHold-0.1.1.bat) · [Installation and removal](#installation-and-removal)
 
 This chapter covers one change to the Contingency's campaign against inhabited systems. Military fleets stay until hostile colonies fall or come under friendly control. Surviving Sterilization Hubs keep scheduling transport reinforcements regardless of the number of robotic assault armies already in service. The patch works on its own.
 
@@ -42,13 +42,14 @@ On system entry and after combat, a mobile Contingency military fleet looks for 
 | Situation | Fleet behavior |
 | --- | --- |
 | Eligible colony present | Keep the current target, prefer a colony already in orbit if available, otherwise choose a random eligible colony. |
-| Approaching or bombarding | Use passive stance and an event lock to prevent strategic reassignment. Keep the same destination on long approaches. |
+| Approaching | Remain aggressive and unlocked so movement and space combat can proceed. Keep the pinned local target, with a bounded route lifetime and recovery when movement orders disappear. |
+| In orbit / bombarding | Adopt passive stance in an actual eligible colony orbit. Apply the event lock only after bombardment is confirmed. Preserve the working orbit without clearing its orders. |
 | Ground combat begins | Continue Armageddon bombardment. No transport-distance or garrison-strength check applies. |
 | Space combat or temporary disablement | Defer movement orders. Reassess the route when able to move. |
 | Colony destroyed or no longer hostile | Clear the old orders and select another eligible colony in the system. A successful Contingency landing ends targeting before the purge finishes. |
 | No eligible colony remains | Remove the lock, clear the route and restore aggressive stance. |
 
-The patch leaves army movement and landing decisions to the engine. Bombardment can destroy a colony before an invasion succeeds. Several fleets may select the same world. A silently dropped movement order can stall a fleet if the engine reports no interruption.
+The patch leaves army movement and landing decisions to the engine. Bombardment can destroy a colony before an invasion succeeds. Several fleets may select the same world. A route flag alone no longer preserves a dropped movement order. The script checks for movement/orbit orders and expires its approach flag after 30 days, allowing the same local target to be approached again.
 
 ### Army reinforcement schedule
 
@@ -65,9 +66,25 @@ A hub under bombardment at scheduling time checks again in 300 days. A wave alre
 
 **Trade-off.** If armies rarely land or suffer losses, transports can accumulate indefinitely and increase late-game simulation load. Fleet and constructor reinforcement schedules, damage, purge mechanics and all other crises remain unchanged.
 
+### Premature-lock correction (0.1.1)
+
+The first version applied `set_event_locked = yes` in `ctgsiege.8` immediately after `queue_actions`, before confirming that the fleet had arrived. It also set a permanent `ctgsiege_course` flag. The retention branch accepted that flag as sufficient proof of an ongoing approach. These were errors in this project's AI patch, not evidence of a vanilla Contingency defect.
+
+A save inspection found six affected military fleets with `ctgsiege_active`, `ctgsiege_course` and `event_locked=yes`. Their movement state was idle, their assigned colonies still existed, and none was actually in orbit around its assigned colony. Thus, a queued `orbit_planet` action did not establish that the approach was progressing.
+
+The updated script separates assignment, movement and bombardment state:
+
+- `ctgsiege.6` migrates old active assignments before the disabled-fleet check: it releases the premature lock, invalidates the old permanent route flag and restores aggressive stance. It also releases a current bombardment lock when bombardment ends or combat interrupts it.
+- `ctgsiege.7` preserves an actual orbit, keeps a valid movement order for the same target, or clears the obsolete route and queues a fresh approach. New approaches have a timed 30-day course flag and remain unlocked.
+- `ctgsiege.8` requires an actual local colony orbit. Its lock branch additionally requires confirmed bombardment of an eligible colony by the same fleet. Merely having an orbit action queued cannot pass this check.
+- `ctgsiege.3` guards orbit callbacks before clearing an assignment. It cannot clear orders during a battle. The three-day watch continues through deferred cleanup, including when the last colony is lost during combat.
+- Orbit entry and departure update state without adding a second recurring timer. Monthly discovery still enters a fleet event before evaluating predicates that use `ROOT`.
+
+Existing event IDs remain available for saved timers. Already affected fleets recover through their next watch tick, normally within three game days; monthly discovery covers missing watch chains. No save-file edits, fleet IDs or planet IDs are embedded in the patch. The army scheduling change is unchanged. Direct BAT upgrades retain the original `CTGS-010-*` backup namespace.
+
 ## Installation and removal
 
-1. Close Stellaris and keep a separate save. Use **Download raw file** on [ContingencyFleetHold-0.1.0.bat](./ContingencyFleetHold-0.1.0.bat). Put it beside `stellaris.exe` and choose **1**. Keep the BAT and all `CTGS-010-*` backup files.
+1. Close Stellaris and keep a separate save. Use **Download raw file** on [ContingencyFleetHold-0.1.1.bat](./ContingencyFleetHold-0.1.1.bat). Put it beside `stellaris.exe` and choose **1**. Keep the BAT and all `CTGS-010-*` backup files.
 2. To remove the patch, close the game and choose **4** first. This disables fleet holds only. Load each affected campaign you plan to continue, advance at least 35 game days, save and exit. Removing the scripts while fleets are locked can leave them stuck.
 3. Choose **2** to restore the files. Armies already spawned remain in the save.
 
@@ -79,4 +96,6 @@ A hub under bombardment at scheduling time checks again in 300 days. A wave alre
 
 Installer tests checked standalone and repeat installation, a missing target block, formatting changes, release mode, restoration of pre-existing files and a combined install with Legacy Crisis Starbases 0.1.2. Reverse-order removal restored the original files byte for byte. Script simulations covered 4,096 four-step target sequences plus a prolonged approach, orbit retention, combat interruption, target loss and release.
 
-**No in-game validation yet.** The simulations do not reproduce engine pathfinding, actual landings or long-term transport accumulation. In a campaign, the most informative checks are whether a hub schedules a new wave above 140 armies and whether a fleet releases its lock after the last hostile colony changes control.
+**Correction validation.** Fourteen regression checks execute the updated event blocks in a scope model. They cover entry without locking, arrival before bombardment, sustained bombardment even when a lock counts as disabled, migration of old stalled locks, long approaches, dropped orders, combat, target loss, preservation of other fleets' markers, orbit departure, disabled fleets, release mode and duplicate-timer prevention. The earlier tests treated a queued approach as a valid locked state and did not model the engine movement failure; their passing result did not rule out this bug.
+
+The updated game files and enabled local AI mod were verified against the same candidate, and the subsequent game launch logged no `ctgsiege` errors. Live movement and combat recovery after this correction remain to be confirmed in a saved campaign. Script-model and installer checks do not reproduce engine pathfinding, actual landings or long-term army accumulation.
