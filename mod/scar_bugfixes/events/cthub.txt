@@ -1,0 +1,76 @@
+namespace = cthub
+
+# Global monthly dispatch. Native activation finishes synchronously before
+# ai_invasion_ongoing can be observed by a later monthly pulse.
+event = {
+ id = cthub.1
+ hide_window = yes
+ is_triggered_only = yes
+ immediate = {
+  if = {
+   limit = {
+    has_global_flag = ai_invasion_ongoing
+    any_country = { is_country_type = ai_empire }
+   }
+   every_galaxy_planet = {
+    limit = { cthub_initial_core = yes cthub_normal = no }
+    carrier_event = { id = cthub.2 }
+   }
+  }
+  # Count after repair so a Heart revealed by the last repair is included.
+  random_country = {
+   limit = { has_event_chain = ai_crisis_chain }
+   country_event = { id = cthub.3 }
+  }
+ }
+}
+
+carrier_event = {
+ id = cthub.2
+ hide_window = yes
+ is_triggered_only = yes
+ trigger = {
+  has_global_flag = ai_invasion_ongoing
+  any_country = { is_country_type = ai_empire }
+  cthub_initial_core = yes
+  cthub_normal = no
+ }
+ immediate = {
+  random_country = {
+   limit = { is_country_type = ai_empire }
+   save_event_target_as = AI_crisis
+  }
+  # A stale colossus flag must not suppress the vanilla conversion to pc_broken.
+  # Genuine colossus remnants were already excluded by cthub_destroyed.
+  remove_carrier_flag = destroyed_by_colossus
+  destroy_machine_world = yes
+ }
+}
+
+country_event = {
+ id = cthub.3
+ hide_window = yes
+ is_triggered_only = yes
+ immediate = {
+  set_variable = { which = cthub_active value = 0 }
+  if = {
+   limit = { has_global_flag = ai_invasion_ongoing }
+   every_galaxy_planet = {
+    limit = {
+     OR = { cthub_initial_core = yes has_planet_flag = machine_lair }
+     cthub_operational = yes
+    }
+    root = { change_variable = { which = cthub_active value = 1 } }
+   }
+  }
+  every_country = {
+   limit = { has_event_chain = ai_crisis_chain }
+   reset_event_chain_counter = { event_chain = ai_crisis_chain counter = active_machine_worlds }
+   add_event_chain_counter = {
+    event_chain = ai_crisis_chain
+    counter = active_machine_worlds
+    amount = root.cthub_active
+   }
+  }
+ }
+}

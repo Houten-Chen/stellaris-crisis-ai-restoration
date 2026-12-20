@@ -1,0 +1,36 @@
+# Planet identity survives changes of class. The Heart is not an initial core.
+cthub_initial_core = {
+ OR = {
+  has_planet_flag = machine_world_1
+  has_planet_flag = machine_world_2
+  has_planet_flag = machine_world_3
+  has_planet_flag = machine_world_4
+ }
+ NOT = { has_planet_flag = machine_lair }
+}
+
+cthub_operational = {
+ is_planet_class = pc_ai
+ exists = owner
+ owner = { is_country_type = ai_empire }
+ exists = controller
+ controller = { is_country_type = ai_empire }
+}
+
+# Normal terminal results from vanilla destruction / planet-killer scripts.
+cthub_destroyed = {
+ OR = {
+  is_planet_class = pc_broken
+  is_planet_class = pc_shattered
+  is_planet_class = pc_shattered_2
+  is_planet_class = pc_shielded
+  AND = {
+   is_planet_class = pc_toxic
+   has_carrier_flag = destroyed_by_colossus
+  }
+ }
+}
+
+cthub_normal = {
+ OR = { cthub_operational = yes cthub_destroyed = yes }
+}

@@ -1,5 +1,11 @@
 # Changelog
 
+## Bug Fixes 0.1.2 / integrated 0.1.6
+
+- Add independent Contingency Hub Recovery 0.1.0: monthly operational-or-destroyed state validation for the four initial hubs; invoke native destruction on abnormal conversions, including shrouded cores.
+- Recompute active machine worlds monthly, including the Heart. Normal remnants are never replayed by the monthly repair.
+- AI Changes remains 0.1.5. All 85 parsed-script tests pass, including fourteen new hub-recovery cases. Live testing confirmed abnormal-hub recovery and subsequent crisis progression.
+
 ## AI Changes / integrated installer 0.1.5; Bug Fixes 0.1.1
 
 Port combat priority and approach recovery to the Scourge, retain the three-jump/200-strength policy, add transport coordination and remove its 140-army gate without changing yearly frequency or wave size. Guard missing escort targets for both crises. Add independent monthly colony census and Scourge destruction snapshots, retiring conversion-time destruction callbacks and contaminated prototype history. Live validation confirmed the final behavior. Publish Prethoryn Fleet Hold 0.1.3, Contingency Fleet Hold 0.1.3 and Crisis Colony Census 0.1.0; all chapter patches remain independent. Update both Mod packages, reports and installation guidance together.

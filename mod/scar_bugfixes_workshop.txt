@@ -1,8 +1,13 @@
-Stellaris Old Crisis Bug Fixes — 0.1.1
+Stellaris Old Crisis Bug Fixes — 0.1.2
 
 Restores crisis station construction, Prethoryn colony conversion and extradimensional portal supply. Contains no fleet order locks; optional AI improvements are a separate mod.
 
-New statistics fixes:
+New in 0.1.2:
+- Check the four initial Contingency hubs monthly. Operational cores and normal destruction remnants are left alone.
+- Apply native destruction to abnormal cores, including shrouded hubs, so Ghost Signal weakening and the Heart reveal can proceed. Repaired remnants are skipped on subsequent scans.
+- Recompute active machine worlds monthly, including the Heart. Recovery runs only while the Contingency invasion is active.
+
+Included statistics fixes:
 - Recompute Contingency assimilated colonies and Scourge infested colonies every month.
 - Record Scourge destruction by comparing planet identities between monthly snapshots, avoiding false reports during purge conversion.
 - The first month establishes a destruction baseline. Earlier unrecorded history cannot be recovered; infestations created and destroyed between monthly snapshots may be missed.

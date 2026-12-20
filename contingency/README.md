@@ -1,5 +1,9 @@
 # Part III — The Contingency
 
+## Bug-fix addition: monthly hub recovery
+
+The independent [Hub Recovery 0.1.0](ContingencyHubRecovery-0.1.0.bat) repairs abnormal initial hubs and recomputes the active-world counter. It is separate from fleet and army behavior, and is also included in the Bug Fixes 0.1.2 and integrated 0.1.6 releases. [Report and validation limits](HubRecovery.md). Live testing confirmed recovery of an abnormal hub and normal continuation of subsequent crisis events.
+
 **Contingency Fleet Hold 0.1.3** · Standalone Windows patch for Stellaris 4.6.2 (9281) · Experimental · Changes the checksum
 
 [Download the BAT](./ContingencyFleetHold-0.1.3.bat) · [Installation and removal](#installation-and-removal)
