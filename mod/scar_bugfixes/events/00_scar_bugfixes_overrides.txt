@@ -1764,3 +1764,111 @@ system_event = {
   }
  }
 }
+
+# Combat reinforcements count military hulls only.
+event = {
+	id = crisis.206
+	hide_window = yes
+
+	is_triggered_only = yes
+
+	trigger = {
+		any_country = {
+			is_country_type = swarm
+			num_owned_planets > 0
+			any_system_within_border = { exists = starbase }
+		}
+	}
+
+	immediate = {
+		if = {
+			limit = {
+				is_difficulty > 3
+				any_country = {
+					is_country_type = swarm
+					count_owned_ship = {
+						limit = { is_ship_class = shipclass_military }
+						count < 2000
+					}
+				}
+			}
+			random_country = {
+				limit = {
+					is_country_type = swarm
+				}
+				country_event = { id = crisis.207 }
+			}
+		}
+		else_if = {
+			limit = {
+				is_difficulty <= 3
+				any_country = {
+					is_country_type = swarm
+					count_owned_ship = {
+						limit = { is_ship_class = shipclass_military }
+						count < 750
+					}
+				}
+			}
+			random_country = {
+				limit = {
+					is_country_type = swarm
+				}
+				country_event = { id = crisis.207 }
+			}
+		}
+	}
+}
+
+# Combat reinforcements count military hulls only.
+carrier_event = {
+	id = crisis.2050
+	hide_window = yes
+
+	is_triggered_only = yes
+
+	trigger = {
+		is_planet_class = pc_ai
+		NOT = { has_planet_flag = machine_lair }
+		owner = { is_country_type = "ai_empire" }
+	}
+
+	immediate = {
+		# If at fleet cap, check again later
+		if = {
+			limit = {
+				owner = { count_owned_ship = {
+					limit = { is_ship_class = shipclass_military }
+					count > 2000
+				} }
+			}
+			carrier_event = { id = crisis.2050 days = 300 }
+		}
+		# If being bombarded, check again later
+		else_if = {
+			limit = { has_orbital_bombardment = yes }
+			carrier_event = { id = crisis.2050 days = 300 }
+		}
+		# Ghost Signal 2
+		else_if = {
+			limit = { has_global_flag = ghost_signal_2_flag }
+			carrier_event = { id = crisis.2051 days = 1300 random = 200 }
+		}
+		# Ghost Signal 3
+		else_if = {
+			limit = { has_global_flag = ghost_signal_3_flag }
+			carrier_event = { id = crisis.2051 days = 1400 random = 200 }
+		}
+		# Ghost Signal 4
+		else_if = {
+			limit = { has_global_flag = ghost_signal_4_flag }
+			carrier_event = { id = crisis.2051 days = 1500 random = 200 }
+		}
+		# Ghost Signal 5
+		else_if = {
+			limit = { has_global_flag = ghost_signal_5_flag }
+			carrier_event = { id = crisis.2051 days = 1600 random = 200 }
+			break = yes
+		}
+	}
+}

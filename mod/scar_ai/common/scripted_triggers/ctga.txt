@@ -6,18 +6,6 @@ ctga_transport = {
  is_ship_class = shipclass_transport
  exists = solar_system
 }
-# ROOT remains the transport fleet. Do not send it through hostile stations.
-ctga_clear_system = {
- NOT = {
-  any_fleet_in_system = {
-   is_ship_class = shipclass_military
-   exists = owner
-   is_cloaked = no
-   owner = { is_hostile = root.owner }
-  }
- }
- NOT = { any_starbase_in_system = { exists = owner owner = { is_hostile = root.owner } } }
-}
 ctga_colony = {
  is_colony = yes
  exists = owner
@@ -35,4 +23,24 @@ ctga_escort = {
  exists = controller
  controller = { is_same_value = root.owner }
  exists = solar_system
+}
+
+# A targetless aggressive stance order alone is not a useful assignment.
+ctga_idle_transport = {
+ is_in_combat = no
+ is_disabled = no
+ NOR = {
+  has_fleet_order = land_armies_order
+  has_fleet_order = follow_order
+  has_fleet_order = move_to_system_point_order
+  has_fleet_order = orbit_planet_order
+  has_fleet_order = return_fleet_order
+  has_fleet_order = repair_fleet_order
+  has_fleet_order = evade_hostiles_order
+  has_fleet_order = merge_fleet_order
+  has_fleet_order = use_bypass_order
+  has_fleet_order = jumpdrive_order
+  has_fleet_order = jumpdrive_windup
+  has_fleet_order = experimental_subspace_navigation_fleet_order
+ }
 }

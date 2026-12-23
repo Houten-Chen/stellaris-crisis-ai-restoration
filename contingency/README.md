@@ -4,9 +4,9 @@
 
 The independent [Hub Recovery 0.1.0](ContingencyHubRecovery-0.1.0.bat) repairs abnormal initial hubs and recomputes the active-world counter. It is separate from fleet and army behavior, and is also included in the Bug Fixes 0.1.2 and integrated 0.1.6 releases. [Report and validation limits](HubRecovery.md). Live testing confirmed recovery of an abnormal hub and normal continuation of subsequent crisis events.
 
-**Contingency Fleet Hold 0.1.3** · Standalone Windows patch for Stellaris 4.6.2 (9281) · Experimental · Changes the checksum
+**Contingency Fleet Hold 0.1.4** · Standalone Windows patch for Stellaris 4.6.2 (9281) · Experimental · Changes the checksum
 
-[Download the BAT](./ContingencyFleetHold-0.1.3.bat) · [Installation and removal](#installation-and-removal)
+[Download the BAT](./ContingencyFleetHold-0.1.4.bat) · [Installation and removal](#installation-and-removal)
 
 This chapter covers fleet priorities, transport coordination and army reinforcement scheduling for the Contingency. Military fleets stay until hostile colonies fall or come under friendly control. Surviving Sterilization Hubs keep scheduling transport reinforcements regardless of the number of robotic assault armies already in service. The patch works on its own.
 
@@ -72,25 +72,17 @@ A hub under bombardment at scheduling time checks again in 300 days. A wave alre
 
 **Trade-off.** If armies rarely land or suffer losses, transports can accumulate indefinitely and increase late-game simulation load. Fleet and constructor reinforcement schedules, damage, purge mechanics and all other crises remain unchanged.
 
-### Transport coordination and garrisons (0.1.2)
+### Transport coordination and garrisons (0.1.4)
 
 Vanilla `create_ai_planet_defense` creates a defensive fleet with `settings = { garrison = yes }`. The documented `is_garrison` predicate identifies that role directly. The update excludes these fleets from both `ctgsiege_line` and `ctga_escort`; a dedicated maintenance event restores aggressive stance and removes any siege assignment inherited from an earlier version. The garrison's vanilla home-system assignment is retained.
 
-The transport trial exposed a separate problem: the engine could issue `merge_fleet_order` toward a distant transport stack after the script had assigned local behavior. A one-time stance change did not prevent those new orders. The revised daily transport event cancels such merge orders before evaluating local combat, landing or escort behavior. It does not clear orders during an active battle and preserves existing landing and evasion orders where applicable. Unarmed civilian fleets no longer count as transport hazards; hostile military fleets and starbases do.
+The daily transport watch cancels remote merge orders and handles the first encounter with an eligible local enemy colony. At that first encounter it removes automatic following and clears other orders, while preserving an already queued landing order. It maintains aggressive stance outside active combat or disabled states. It no longer evaluates transport hazards or requests evasive/passive stance. This leaves landing legality and invasion odds to the engine; it does not issue forced landings.
 
-| Transport situation | Behavior |
-| --- | --- |
-| Newly spawned army wave | `crisis.2053` immediately dispatches the transport discovery event after army creation. |
-| Existing transport | Monthly discovery starts one daily watch chain. |
-| Local hostile colony, no identified space hazard | Remove scripted following and adopt aggressive transport stance. The engine selects legal invasions with favorable odds. |
-| No local landing opportunity | Prefer a local eligible field fleet; otherwise use `closest_system` to find the nearest eligible fleet by hyperlane hops, excluding garrisons. |
-| Escort remains eligible | Retain it instead of changing leaders every day. |
-| Visible military hazard or hostile starbase | Switch to evasive behavior. Preserve an existing evasion order. |
-| No reachable field fleet | Wait rather than attach to a stationary core garrison. |
+Escort assignment runs monthly, only for idle transports. It prefers a local eligible field fleet, otherwise the nearest eligible system. Existing landing, follow, movement, orbit, return, repair, evasion, merge, bypass and jump orders block this monthly reassignment; a blank aggressive-stance order does not. If no escort exists, orders are left unchanged. Spawn, system-entry and after-battle callbacks start the daily watch without running a new escort search each day. Stationary core garrisons remain excluded.
 
 The nearest-system search excludes bypasses and is bounded at 1,000 hyperlane steps. It chooses one eligible fleet when several share the nearest system. This is target selection, not a full safe-route planner: movement still uses engine pathfinding. The script does not force every invasion regardless of defender strength, teleport armies, or lock transport movement. Following is allowed beyond adjacent systems so army waves need not accumulate at cores waiting for a nearby field fleet.
 
-The military priority rule is intentionally broader than the transport hazard rule: field fleets clear all visible hostile fleet targets and starbases before starting or retaining a bombardment lock. A new hostile fleet can therefore interrupt a siege. This follows the requested space-combat-first behavior.
+Transport hazard assessment has been removed; the combat-fleet priority rule remains: field fleets clear all visible hostile fleet targets and starbases before starting or retaining a bombardment lock. A new hostile fleet can therefore interrupt a siege. This follows the requested space-combat-first behavior.
 
 ### Premature-lock correction (0.1.1)
 
@@ -110,7 +102,7 @@ Existing event IDs remain available for saved timers. Already affected fleets re
 
 ## Installation and removal
 
-1. Close Stellaris and keep a separate save. Use **Download raw file** on [ContingencyFleetHold-0.1.3.bat](./ContingencyFleetHold-0.1.3.bat). Put it beside `stellaris.exe` and choose **1**. Keep the BAT and all `CTGS-010-*` backup files.
+1. Close Stellaris and keep a separate save. Use **Download raw file** on [ContingencyFleetHold-0.1.4.bat](./ContingencyFleetHold-0.1.4.bat). Put it beside `stellaris.exe` and choose **1**. Keep the BAT and all `CTGS-010-*` backup files.
 2. To remove the patch, close the game and choose **4** first. This disables fleet holds only. Load each affected campaign you plan to continue, advance at least 35 game days, save and exit. Removing the scripts while fleets are locked can leave them stuck.
 3. Choose **2** to restore the files. Armies already spawned remain in the save.
 
@@ -133,4 +125,8 @@ Additional parsed-event regression cases cover space targets blocking colony app
 
 The original `crisis.2044` completion event increments `assimilated_worlds`, while `crisis.2042` decrements it after a lost invasion. Repeated completion callbacks can inflate the count. [Crisis Colony Census 0.1.0](../legacy-crises-common/CrisisColonyCensus.md), included in **Bug Fixes 0.1.1**, replaces those deltas with a fresh monthly total of colonies owned and controlled by the Contingency, excluding its `pc_ai` core worlds. Merely occupied colonies do not qualify. The next monthly pulse corrects existing inflated values without editing the save.
 
-This statistics patch is separate from Contingency Fleet Hold. It does not change population creation or decline. The census and current AI revision were confirmed in live play. Fleet Hold 0.1.3 additionally guards missing transport escort targets; the 0.1.2 combat, garrison and reinforcement behavior is retained.
+This statistics patch is separate from Contingency Fleet Hold. It does not change population creation or decline. The census and current AI revision were confirmed in live play. Fleet Hold 0.1.4 additionally guards missing transport escort targets; the 0.1.2 combat, garrison and reinforcement behavior is retained.
+
+## Military reinforcement count correction
+
+The separate [military-only reinforcement patch](../legacy-crises-common/MilitaryReinforcements.md), included in Bug Fixes 0.1.3, filters `crisis.2050` by military class. The strictly-greater-than-2000 comparison, 300-day retry, bombardment pause and Ghost Signal delays are preserved. It does not accelerate combat-fleet waves. Fleet Hold 0.1.4 updates transport scheduling; its newest behavior has static regression coverage and awaits broader gameplay observation.

@@ -2,7 +2,7 @@
 
 **Stellaris 4.6.2 (9281) · Independent colony and AI patches · Windows**
 
-[Module 2 — Fleet Hold](#module-2--ai-fixes-and-optimization) · [Download Fleet Hold](./PrethorynFleetHold-0.1.3.bat) · [Release locks before removal](#install-or-remove-fleet-hold)
+[Module 2 — Fleet Hold](#module-2--ai-fixes-and-optimization) · [Download Fleet Hold](./PrethorynFleetHold-0.1.4.bat) · [Release locks before removal](#install-or-remove-fleet-hold)
 
 [Download Prethoryn Colonies](./PrethorynColonies-0.1.0.bat) · [Colony patch installation](#installation-and-removal) · [Experimental evidence](#2-where-the-purge-path-fails)
 
@@ -215,7 +215,7 @@ Installation tests on script copies covered standalone use, integration with Par
 
 ## Module 2 — AI fixes and optimization
 
-**Prethoryn Fleet Hold 0.1.3** is an independent AI patch. It preserves the three-jump support radius and 200-strength cutoff, repairs premature locks, coordinates transports and removes the army reinforcement cap. It does not include colony conversion, shared starbase repair or census changes.
+**Prethoryn Fleet Hold 0.1.4** is an independent AI patch. It preserves the three-jump support radius and 200-strength cutoff, repairs premature locks, coordinates transports and removes the army reinforcement cap. It does not include colony conversion, shared starbase repair or census changes.
 
 ### Fleet decisions
 
@@ -234,9 +234,17 @@ Eligible colony targets must still be colonies with an owner and controller. Pri
 
 ### Transport behavior and reinforcement supply
 
-The original engine can issue interstellar merge orders that send transports away from a nearby military fleet. The daily transport watch cancels these merge orders, retains an eligible chosen escort and lets the engine select favorable local invasions when the system is clear. Visible hostile military fleets and starbases prompt evasive behavior. Existing landing, evasion and live combat orders are protected where applicable.
+The daily transport watch cancels remote merge orders and handles the first encounter with an eligible local enemy colony. At that first encounter it removes automatic following and clears other orders, while preserving an already queued landing order. It maintains aggressive stance outside active combat or disabled states. It no longer evaluates transport hazards or requests evasive/passive stance. This leaves landing legality and invasion odds to the engine; it does not issue forced landings.
 
-Escort selection prefers an eligible local Scourge combat fleet, otherwise the nearest one within a 1,000-hop hyperlane search without bypasses. It does not introduce the Contingency's stationary core-garrison maintenance. Movement and invasion odds remain engine-controlled: this is not a safe-route solver or a guarantee that every colony is invaded.
+Once per month, outside combat or disabled states:
+
+| Local conditions | Monthly action |
+| --- | --- |
+| Friendly military fleet and eligible enemy colony | Clear orders and automatic following so native aggressive transport behavior can select an invasion. |
+| Friendly military fleet but no eligible enemy colony | Leave orders alone. |
+| No friendly military fleet | Follow one fleet in the nearest eligible system. Leave orders alone if no escort is found. |
+
+The monthly colony-and-escort branch clears even an existing landing approach; this is the current unconditional monthly release policy. The daily colony-entry handler is separate and can also act without a local escort. Escort search is bounded at 1,000 hyperlane steps and excludes bypasses. There is no stationary-garrison exclusion for the Scourge. Neither escort selection nor aggressive stance guarantees a safe route or successful invasion.
 
 `crisis.240` remains on the original yearly pulse and creates one fleet of **20 armies**. Its `num_armies < 140` gate is removed, and the newly spawned fleet immediately enters coordination. Existing transports are discovered on system entry, after battle or through the monthly sweep. Scourge army reinforcement frequency is **not doubled**.
 
@@ -244,11 +252,11 @@ Escort selection prefers an eligible local Scourge combat fleet, otherwise the n
 
 The previous project patch locked fleets as soon as a route was queued. A permanent route flag could then preserve an idle assignment. This revision separates approach, actual orbit and confirmed bombardment, and adds space-target priority. These are corrections to this project's earlier AI implementation, not newly discovered vanilla event locks.
 
-Twenty-four parsed-script checks cover approach, old-lock migration, slow travel, dropped orders, orbit retention, combat interruptions, target loss, release, waiting/bombardment transitions, threshold crossings and tie retention. The latest Scourge behavior and census revision were subsequently confirmed in live play. Script models do not reproduce all engine pathfinding or landing decisions.
+Twenty-four parsed-script checks cover approach, old-lock migration, slow travel, dropped orders, orbit retention, combat interruptions, target loss, release, waiting/bombardment transitions, threshold crossings and tie retention. The earlier siege and census revision was confirmed in live play. Fleet Hold 0.1.4 changes transport scheduling; those new changes have static regression coverage but require further gameplay observation. Script models do not reproduce all engine pathfinding or landing decisions.
 
 ### Install or remove Fleet Hold
 
-1. Close Stellaris. Place [PrethorynFleetHold-0.1.3.bat](PrethorynFleetHold-0.1.3.bat) beside `stellaris.exe`. Choose **3** for a read-only check or **1** to install. Keep the original `PSH-010-*` backups when upgrading.
+1. Close Stellaris. Place [PrethorynFleetHold-0.1.4.bat](PrethorynFleetHold-0.1.4.bat) beside `stellaris.exe`. Choose **3** for a read-only check or **1** to install. Keep the original `PSH-010-*` backups when upgrading.
 2. Before removal, choose **4**, load each affected campaign, advance at least 35 days, save and exit. This lets saved fleet locks release.
 3. Choose **2** to restore files. When combining standalone patches, restore in reverse installation order.
 
@@ -257,3 +265,7 @@ The BAT checks the required `crisis.240` code block and installs six custom scri
 ## Colony statistics
 
 The separate [Crisis Colony Census](../legacy-crises-common/CrisisColonyCensus.md) patch is included in Bug Fixes 0.1.1. It updates current infested colonies monthly and counts destruction by comparing successive monthly planet snapshots. It is independent of both modules above. Conversion-time callbacks no longer count a newly created infestation as destroyed.
+
+## Military reinforcement count correction
+
+[Military-only reinforcement counts](../legacy-crises-common/MilitaryReinforcements.md) is a separate independent patch, included in Bug Fixes 0.1.3. It filters the two `crisis.206` ship-count conditions by military class. It does not change the colony conversion module or army supply. The native two-year pulse and brood sizes remain unchanged.

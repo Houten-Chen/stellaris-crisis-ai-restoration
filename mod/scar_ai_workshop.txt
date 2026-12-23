@@ -1,16 +1,16 @@
-Stellaris Crisis AI Optimization — 0.1.5
+Stellaris Crisis AI Optimization — 0.1.6
 
-Improves the three original endgame crises. Independent of the Bug Fixes mod; either or both may be enabled.
+New in 0.1.6:
+- Keep army transports aggressive; remove scripted hazard-based stance changes.
+- Retain daily merge-order interception and first-colony-entry handling.
+- Assign escorts monthly. Scourge transports release orders when a local military fleet and enemy colony coexist, retain orders with a local fleet but no colony, and seek the nearest escort when no local military fleet exists.
+- Contingency monthly escort assignment is limited to idle transports and excludes stationary garrisons.
 
-New Scourge update:
-- Clear hostile space targets before colony operations; approach without premature fleet locks.
-- Keep the three-jump army-support rule and 200-strength bombardment cutoff, with corrected waiting and bombardment transitions.
-- Let transports follow combat fleets, cancel unwanted remote merge orders and attempt native local invasions.
-- Remove the 140-army reinforcement gate. Yearly frequency and 20-army waves are unchanged.
+Recommended companion mod (optional; both packages are independent):
+https://steamcommunity.com/sharedfiles/filedetails/?id=3856740852
 
-Retains the Contingency and extradimensional improvements. The latest changes were confirmed in live testing. Native pathfinding and invasion odds still apply.
-
-Existing saves can continue. Keep the AI mod enabled in campaigns using its fleet locks. Changes the checksum. Use Mods or BATs as separate installation routes.
+Existing saves can continue. Update with the game closed. Native callbacks apply the new rules; reinforcement timers are not reset. Static tests and installer checks pass; the newest changes still need broader gameplay observation. Changes the checksum. Use mods or BATs as separate installation routes.
+Keep this mod enabled in campaigns using its fleet locks. Native pathfinding and invasion odds still apply.
 
 Source and detailed reports:
 https://github.com/Houten-Chen/stellaris-crisis-ai-restoration

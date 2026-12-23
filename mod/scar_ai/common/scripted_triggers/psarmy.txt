@@ -6,18 +6,6 @@ psarmy_transport = {
  is_ship_class = shipclass_transport
  exists = solar_system
 }
-# ROOT remains the transport fleet. Do not send it through hostile stations.
-psarmy_clear_system = {
- NOT = {
-  any_fleet_in_system = {
-   is_ship_class = shipclass_military
-   exists = owner
-   is_cloaked = no
-   owner = { is_hostile = root.owner }
-  }
- }
- NOT = { any_starbase_in_system = { exists = owner owner = { is_hostile = root.owner } } }
-}
 psarmy_colony = {
  is_colony = yes
  exists = owner

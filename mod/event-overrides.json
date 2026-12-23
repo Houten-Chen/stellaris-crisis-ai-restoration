@@ -94,5 +94,13 @@
   "crisis.220": {
     "vanilla_file": "events/crisis_events_1.txt",
     "package": "scar_bugfixes"
+  },
+  "crisis.206": {
+    "vanilla_file": "events/crisis_events_1.txt",
+    "package": "scar_bugfixes"
+  },
+  "crisis.2050": {
+    "vanilla_file": "events/crisis_events_3.txt",
+    "package": "scar_bugfixes"
   }
 }

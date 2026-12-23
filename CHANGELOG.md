@@ -1,5 +1,12 @@
 # Changelog
 
+## Bug Fixes 0.1.3 / AI Changes 0.1.6 / integrated 0.1.7
+
+- Filter Scourge crisis.206 and Contingency crisis.2050 combat reinforcement counts by military ship class; retain thresholds and native schedules. Add independent Crisis Military Reinforcements 0.1.0.
+- Maintain aggressive transport stance; retain daily merge interception and first-colony-entry handling, remove hazard-based stance decisions, and move escort assignment to the monthly dispatcher.
+- Scourge monthly decisions release orders only with both a local military fleet and eligible colony; without a local military fleet, follow the nearest eligible escort. Contingency monthly assignment applies only to idle transports and excludes garrisons.
+- Update both independent Fleet Hold BATs to 0.1.4, both mod archives and integrated BAT 0.1.7. Preserve existing event IDs and backup namespaces. 87 parsed-script tests and isolated installer checks pass; latest gameplay behavior still needs observation.
+
 ## Bug Fixes 0.1.2 / integrated 0.1.6
 
 - Add independent Contingency Hub Recovery 0.1.0: monthly operational-or-destroyed state validation for the four initial hubs; invoke native destruction on abnormal conversions, including shrouded cores.
