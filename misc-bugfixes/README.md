@@ -6,4 +6,10 @@ This directory collects miscellaneous Stellaris bug investigations and fixes for
 
 Each bug will have its own subdirectory with an explanation of the issue, the proposed fix and any relevant usage, compatibility and testing notes. Fixes here are optional; their presence does not imply compatibility with every other patch or mod.
 
-No bug-specific patches have been added yet.
+## Investigations
+
+| # | Bug | Standalone patch |
+| --- | --- | --- |
+| 001 | [Behemoth finale repeats after choosing to continue](behemoth-finale-once/README.md) | [Behemoth Finale Once 0.1.0](behemoth-finale-once/BehemothFinaleOnce-0.1.0.bat) |
+
+

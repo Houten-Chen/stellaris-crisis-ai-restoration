@@ -1,0 +1,10 @@
+--- a/events/biogenesis_crisis_events.txt
++++ b/events/biogenesis_crisis_events.txt
+@@ -1592,6 +1592,7 @@
+ 	trigger = {
+ 		has_menace_perk = menp_behemoth_ever_hungry
+ 		has_country_flag = finished_behemoth_situation
++		NOT = { has_country_flag = king_of_monsters_achievement }
+ 		NOT = { has_country_flag = behemoth_victory }
+ 		NOT = { any_situation = { is_situation_type = behemoth_finale_situation } }
+ 		NOT = {
