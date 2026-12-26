@@ -1,3 +1,20 @@
+# Discovery, recovery and census stop when the invasion or its event chain ends.
+cthub_crisis_active = {
+ has_global_flag = ai_invasion_ongoing
+ NOT = { has_global_flag = ai_invasion_defeated }
+ any_country = { is_country_type = ai_empire }
+ any_country = { has_event_chain = ai_crisis_chain }
+}
+
+# Identity flags also exist on dormant candidates. Arm recovery only after all
+# four distinct initial hubs are actual, operational Contingency colonies.
+cthub_four_cores_ready = {
+ any_galaxy_planet = { has_planet_flag = machine_world_1 is_colony = yes cthub_initial_core = yes cthub_operational = yes }
+ any_galaxy_planet = { has_planet_flag = machine_world_2 is_colony = yes cthub_initial_core = yes cthub_operational = yes }
+ any_galaxy_planet = { has_planet_flag = machine_world_3 is_colony = yes cthub_initial_core = yes cthub_operational = yes }
+ any_galaxy_planet = { has_planet_flag = machine_world_4 is_colony = yes cthub_initial_core = yes cthub_operational = yes }
+}
+
 # Planet identity survives changes of class. The Heart is not an initial core.
 cthub_initial_core = {
  OR = {

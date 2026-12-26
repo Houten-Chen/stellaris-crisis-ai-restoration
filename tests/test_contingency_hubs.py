@@ -12,23 +12,28 @@ EVENTS = {get(v, 'id'): v for k, v in parse((BASE / 'events/cthub.txt').read_tex
 TRIGGERS = dict(parse((BASE / 'common/scripted_triggers/cthub.txt').read_text()))
 
 
-def planet(number=1, cls='pc_ai', owner='ai_empire', controller='ai_empire', flags=()):
+def planet(number=1, cls='pc_ai', owner='ai_empire', controller='ai_empire', flags=(), colony=None):
     return dict(kind='planet', cls=cls,
+                colony=(cls == 'pc_ai' and owner is not None) if colony is None else colony,
                 flags=set(flags) | ({f'machine_world_{number}'} if number else set()),
                 owner=dict(kind=owner) if owner else None,
                 controller=dict(kind=controller) if controller else None)
 
 
 class Sim:
-    def __init__(self, planets, losses=0, active=True, ai=True):
+    # Existing recovery cases model a campaign that already passed the four-hub gate.
+    def __init__(self, planets, losses=0, active=True, ai=True, armed=True, chain=True, defeated=False):
         self.planets = planets
         self.active = active
         self.losses = losses
         self.calls = []
         self.hearts = 0
         self.targets = {}
-        self.player = dict(kind='default', chain=True, variables={}, count=1669)
-        self.observer = dict(kind='default', chain=True, variables={}, count=-12)
+        self.flags = {'cthub_monitoring_started'} if armed else set()
+        if defeated: self.flags.add('ai_invasion_defeated')
+        self.planet_scans = 0
+        self.player = dict(kind='default', chain=chain, variables={}, count=1669)
+        self.observer = dict(kind='default', chain=chain, variables={}, count=-12)
         self.countries = [self.player, self.observer]
         if ai:
             self.countries.append(dict(kind='ai_empire', chain=False, variables={}))
@@ -43,15 +48,18 @@ class Sim:
         if k == 'AND': return self.test(v, scope)
         if k == 'NOT': return not self.test(v, scope)
         if k == 'has_global_flag':
-            assert v == 'ai_invasion_ongoing'
-            return self.active
+            return self.active if v == 'ai_invasion_ongoing' else v in self.flags
         if k in ('has_planet_flag', 'has_carrier_flag'): return v in scope.get('flags', set())
         if k == 'is_planet_class': return scope.get('cls') == v
+        if k == 'is_colony': return scope.get('colony', False) == (v == 'yes')
         if k == 'is_country_type': return scope.get('kind') == v
         if k == 'has_event_chain': return scope.get('chain', False)
         if k == 'exists': return scope.get(v) is not None
         if k in ('owner', 'controller'): return scope.get(k) is not None and self.test(v, scope[k])
         if k == 'any_country': return any(self.test(v, c) for c in self.countries)
+        if k == 'any_galaxy_planet':
+            self.planet_scans += 1
+            return any(self.test(v, p) for p in self.planets)
         raise AssertionError((k, v))
 
     def event(self, ident, scope):
@@ -69,6 +77,7 @@ class Sim:
             if k == 'if':
                 if self.test(get(v, 'limit'), scope): self.do(v, scope)
             elif k in ('every_galaxy_planet', 'every_country', 'random_country'):
+                if k == 'every_galaxy_planet': self.planet_scans += 1
                 pool = self.planets if k == 'every_galaxy_planet' else self.countries
                 # Reevaluate limits per object, as in the game's iterators.
                 for item in list(pool):
@@ -77,6 +86,7 @@ class Sim:
                         if k == 'random_country': break
             elif k in ('carrier_event', 'country_event'): self.event(get(v, 'id'), scope)
             elif k == 'save_event_target_as': self.targets[v] = scope
+            elif k == 'set_global_flag': self.flags.add(v)
             elif k == 'root': self.do(v, self.root)
             elif k in ('set_variable', 'change_variable'):
                 key, val = get(v, 'which'), int(get(v, 'value'))
@@ -155,7 +165,8 @@ class TestHubs(unittest.TestCase):
     def test_inactive_preselected_planets_are_not_destroyed(self):
         s = Sim([planet(1, 'pc_barren', None, None)], active=False)
         s.pulse(); self.assertEqual(s.calls, [])
-        self.assertEqual(s.player['count'], 0)
+        self.assertEqual(s.player['count'], 1669)
+        self.assertEqual(s.planet_scans, 0)
 
     def test_missing_crisis_country_prevents_native_call(self):
         s = Sim([planet(1, 'pc_shrouded', None, None)], ai=False)
@@ -190,6 +201,85 @@ class TestHubs(unittest.TestCase):
         self.assertNotIn('machine_worlds_destroyed', text)
         self.assertFalse((BASE / 'common/scripted_effects/zz_scar_cthub.txt').exists())
         self.assertIn('on_monthly_pulse', (BASE / 'common/on_actions/cthub.txt').read_text())
+
+    def test_staged_activation_never_destroys_dormant_candidates(self):
+        worlds = [planet(i, 'pc_barren', None, None) for i in range(1, 5)]
+        s = Sim(worlds, armed=False)
+        s.pulse()
+        for i in range(4):
+            worlds[i].update(planet(i + 1))
+            s.pulse(); s.pulse()
+            self.assertEqual(s.calls, [])
+            self.assertEqual(s.player['count'], i + 1)
+            self.assertEqual('cthub_monitoring_started' in s.flags, i == 3)
+            for pending in worlds[i + 1:]: self.assertEqual(pending['cls'], 'pc_barren')
+
+    def test_four_identity_flags_alone_cannot_arm_recovery(self):
+        s = Sim([planet(i, 'pc_shrouded', None, None) for i in range(1, 5)], armed=False)
+        s.pulse()
+        self.assertNotIn('cthub_monitoring_started', s.flags)
+        self.assertEqual(s.calls, [])
+
+    def test_unrelated_colonies_or_heart_cannot_replace_fourth_hub(self):
+        for substitute in (planet(0), planet(0, flags=['machine_lair']), planet(3), planet(4, flags=['machine_lair'])):
+            with self.subTest(substitute=substitute):
+                s = Sim([planet(i) for i in range(1, 4)] + [substitute], armed=False)
+                s.pulse()
+                self.assertNotIn('cthub_monitoring_started', s.flags)
+                self.assertEqual(s.calls, [])
+
+    def test_start_requires_owned_controlled_actual_colonies(self):
+        for fourth in (planet(4, owner=None), planet(4, controller='default'), planet(4, colony=False)):
+            with self.subTest(fourth=fourth):
+                s = Sim([planet(i) for i in range(1, 4)] + [fourth], armed=False)
+                s.pulse()
+                self.assertNotIn('cthub_monitoring_started', s.flags)
+                self.assertEqual(s.calls, [])
+
+    def test_latched_recovery_continues_after_all_four_are_lost(self):
+        worlds = [planet(i) for i in range(1, 5)]
+        s = Sim(worlds, armed=False); s.pulse()
+        for p in worlds: p.update(cls='pc_shrouded', owner=None, controller=None, colony=False)
+        s.pulse(); s.pulse()
+        self.assertEqual((s.losses, s.hearts, len(s.calls)), (4, 1, 4))
+        self.assertEqual(s.player['count'], 1)
+        self.assertIn('cthub_monitoring_started', s.flags)
+
+    def test_direct_repair_cannot_bypass_unarmed_gate(self):
+        p = planet(1, 'pc_shrouded', None, None)
+        s = Sim([p], armed=False); s.event('cthub.2', p)
+        self.assertEqual(s.calls, [])
+
+    def test_ended_crisis_never_scans_repairs_or_recounts(self):
+        for ended in ('inactive', 'defeated', 'chain_ended', 'country_gone'):
+            for armed in (False, True):
+                with self.subTest(ended=ended, armed=armed):
+                    p = planet(1, 'pc_shrouded', None, None)
+                    s = Sim([p], active=ended!='inactive', ai=ended!='country_gone',
+                            armed=armed, chain=ended!='chain_ended', defeated=ended=='defeated')
+                    s.pulse(); s.event('cthub.2', p); s.event('cthub.3', s.player)
+                    self.assertEqual(s.calls, [])
+                    self.assertEqual(s.planet_scans, 0)
+                    self.assertEqual(s.player['count'], 1669)
+                    self.assertEqual(s.observer['count'], -12)
+
+    def test_chain_end_after_arming_stops_later_months(self):
+        s = Sim([planet(i) for i in range(1, 5)], armed=False); s.pulse()
+        self.assertIn('cthub_monitoring_started', s.flags)
+        s.planets[0].update(cls='pc_shrouded', owner=None, controller=None)
+        for c in s.countries: c['chain'] = False
+        s.planet_scans = 0
+        for _ in range(12): s.pulse()
+        self.assertEqual(s.calls, [])
+        self.assertEqual(s.planet_scans, 0)
+
+    def test_late_install_after_losses_does_not_infer_activation(self):
+        s = Sim([planet(1), planet(2), planet(3, 'pc_broken', None, None),
+                 planet(4, 'pc_shrouded', None, None)], losses=1, armed=False)
+        s.pulse(); s.pulse()
+        self.assertEqual(s.calls, [])
+        self.assertNotIn('cthub_monitoring_started', s.flags)
+        self.assertEqual(s.player['count'], 2)
 
 
 if __name__ == '__main__': unittest.main()

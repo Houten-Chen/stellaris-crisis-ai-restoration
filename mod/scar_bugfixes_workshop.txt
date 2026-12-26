@@ -1,6 +1,11 @@
-Stellaris Old Crisis Bug Fixes — 0.1.3
+Stellaris Old Crisis Bug Fixes — 0.1.4
 
-New in 0.1.3:
+New in 0.1.4:
+- Fix premature destruction of dormant Contingency hub candidates. Recovery starts only after all four initial cores are observed as operational colonies.
+- Keep recovery active after subsequent core losses, but stop all hub scans after the crisis/event chain ends.
+- This cannot undo damage already saved by the previous patch; load a save before the mistaken destruction. Late installs also require the four-core startup condition.
+
+Retained from 0.1.3:
 - Count military ships only for Scourge and Contingency combat reinforcement limits.
 - Keep the original limits, comparison operators, native reinforcement schedules and wave sizes.
 - Retain station recovery, colony conversion, portal supply, monthly colony counts and abnormal Contingency hub recovery.

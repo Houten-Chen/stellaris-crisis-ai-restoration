@@ -1,5 +1,13 @@
 # Changelog
 
+## Bug Fixes 0.1.4 / Hub Recovery 0.1.1 / integrated 0.1.8
+
+- Fix a project regression that treated dormant flagged hub candidates as destroyed cores during staged Contingency activation.
+- Arm recovery only after all four initial hubs are actual operational colonies on a monthly pulse. Retain the startup marker after later core losses.
+- Gate discovery, repair and active-core recount on an ongoing, undefeated invasion, a surviving crisis country and an active event chain. Direct calls cannot bypass startup or termination checks.
+- Keep ordinary active-core counts during staged activation. Do not infer prior activation from remnants or undo saved premature destruction. Late installations must also satisfy the four-core startup condition.
+- AI Changes remains 0.1.6. All 96 script tests pass, including 23 hub cases; staged live activation testing remains pending. Preserve installer backup namespaces.
+
 ## Bug Fixes 0.1.3 / AI Changes 0.1.6 / integrated 0.1.7
 
 - Filter Scourge crisis.206 and Contingency crisis.2050 combat reinforcement counts by military ship class; retain thresholds and native schedules. Add independent Crisis Military Reinforcements 0.1.0.

@@ -2,7 +2,7 @@
 
 ## Bug-fix addition: monthly hub recovery
 
-The independent [Hub Recovery 0.1.0](ContingencyHubRecovery-0.1.0.bat) repairs abnormal initial hubs and recomputes the active-world counter. It is separate from fleet and army behavior, and is also included in the Bug Fixes 0.1.2 and integrated 0.1.6 releases. [Report and validation limits](HubRecovery.md). Live testing confirmed recovery of an abnormal hub and normal continuation of subsequent crisis events.
+The independent [Hub Recovery 0.1.1](ContingencyHubRecovery-0.1.1.bat) repairs abnormal initial hubs and recomputes the active-world counter. It is separate from fleet and army behavior, and is also included in the Bug Fixes 0.1.4 and integrated 0.1.8 releases. [Report and validation limits](HubRecovery.md). The latest correction waits for all four operational initial colonies before arming recovery, retains that readiness after later losses, and stops all hub scans after crisis/chain termination. Earlier live testing covered abnormal late-game hubs; staged activation testing of this correction is pending.
 
 **Contingency Fleet Hold 0.1.4** · Standalone Windows patch for Stellaris 4.6.2 (9281) · Experimental · Changes the checksum
 

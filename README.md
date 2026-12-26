@@ -2,22 +2,21 @@
 
 An unofficial investigation of the Prethoryn Scourge, the Contingency and all three extradimensional factions. Each report connects observed behavior to vanilla events and explains the proposed changes. This project is unaffiliated with Paradox Interactive.
 
-**[Download the all-in-one BAT · 0.1.7](https://github.com/Houten-Chen/stellaris-crisis-ai-restoration/raw/refs/heads/main/StellarisCrisisAIRestoration-0.1.7.bat)** · [Inspect the installer](StellarisCrisisAIRestoration-0.1.7.bat) · [Choose individual patches](#choose-individual-patches) · [Review the evidence](#review-the-evidence)
+**[Download the all-in-one BAT · 0.1.8](https://github.com/Houten-Chen/stellaris-crisis-ai-restoration/raw/refs/heads/main/StellarisCrisisAIRestoration-0.1.8.bat)** · [Inspect the installer](StellarisCrisisAIRestoration-0.1.8.bat) · [Choose individual patches](#choose-individual-patches) · [Review the evidence](#review-the-evidence)
 
 **Windows · Stellaris 4.6.2 (9281) · Experimental · Changes the checksum**
 
-**Mod option:** [Two independent Workshop-ready packages](mod/README.md) separate **Bug Fixes** from **AI Changes**. Enable either or both through the launcher, without running an installer. Both packages are published on Steam Workshop: [Bug Fixes](https://steamcommunity.com/sharedfiles/filedetails/?id=3856740852) and [AI Changes](https://steamcommunity.com/sharedfiles/filedetails/?id=3856742129). AI Changes **0.1.6** and Bug Fixes **0.1.3** are available here. Both Workshop updates are pending.
+**Mod option:** [Two independent Workshop-ready packages](mod/README.md) separate **Bug Fixes** from **AI Changes**. Enable either or both through the launcher, without running an installer. Both packages are published on Steam Workshop: [Bug Fixes](https://steamcommunity.com/sharedfiles/filedetails/?id=3856740852) and [AI Changes](https://steamcommunity.com/sharedfiles/filedetails/?id=3856742129). AI Changes **0.1.6** and Bug Fixes **0.1.4** are available here. Workshop updates are published separately from repository releases.
 
 Choose one installation route: mods or BAT patches. Restore BAT changes before using the mods; do not stack them. The all-in-one BAT contains the nine patches below and runs offline. For a narrower change, download only the standalone BATs you want. Every standalone patch works directly on vanilla Stellaris. No other chapter is required.
 
-## Latest update: transports and military reinforcement counts
+## Latest update: protect staged Contingency hub activation
 
-**Bug Fixes 0.1.3 · AI Changes 0.1.6 · integrated BAT 0.1.7.** Combat reinforcements now count only military-class ships for the Scourge and Contingency. Original thresholds, comparison operators and native schedules remain intact. [Counting rules and independent patch](legacy-crises-common/MilitaryReinforcements.md).
+**Bug Fixes 0.1.4 · integrated BAT 0.1.8 · AI Changes unchanged at 0.1.6.** Corrects a regression in the earlier hub-recovery patch: dormant flagged candidates could be destroyed after the first hub activated. Recovery now arms only after all four initial hubs are observed as operational Contingency colonies. A permanent marker keeps recovery available after later losses. The active-crisis and event-chain gates stop discovery, repair and active-core census after the crisis ends, including direct event calls. [Exact rules and compatibility limits](contingency/HubRecovery.md).
 
-Transport coordination now maintains aggressive stance and assigns escorts monthly. Scourge transports release their orders when an eligible colony and friendly military fleet share their system; without a local military fleet they follow a fleet in the nearest eligible system. A friendly fleet alone does not cancel orders in a system without an eligible colony. Contingency escort assignment applies to idle transports and excludes stationary garrisons. Daily merge-order interception and colony-entry handling remain. [Scourge details](prethoryn-scourge/README.md#transport-behavior-and-reinforcement-supply) · [Contingency details](contingency/README.md#transport-coordination-and-garrisons-014).
+Already mistaken destruction is not undone. Load a save before the damage to verify staged activation. An older campaign that never acquired the new startup marker must still meet the four-core startup condition; remnant planets do not bypass it. All 96 parsed-script tests and isolated installer checks pass; live activation testing remains pending.
 
-The release passes 87 parsed-script tests and isolated installer checks. These latest transport and reinforcement changes still need broader in-game observation; earlier live testing of hub recovery, colony counts and siege behavior does not validate this release's new behavior. Both Workshop uploads are pending.
-
+The previous transport coordination and military-only reinforcement counts remain included. [Transport behavior](prethoryn-scourge/README.md#transport-behavior-and-reinforcement-supply) · [Reinforcement counts](legacy-crises-common/MilitaryReinforcements.md).
 
 ## Choose individual patches
 
@@ -26,7 +25,7 @@ The release passes 87 parsed-script tests and isolated installer checks. These l
 | I · All three crises | Restore automatic station construction after conquest and monthly recovery in eligible Scourge and Contingency colony systems. | [Legacy Crisis Starbases 0.1.2](https://github.com/Houten-Chen/stellaris-crisis-ai-restoration/raw/refs/heads/main/legacy-crises-common/LegacyCrisisStarbases-0.1.2.bat) | [Starbase rules](legacy-crises-common/README.md) |
 | II.1 · Prethoryn | Preserve infested colonies through the final purge and return them to the vanilla colony count used by reinforcements. | [Prethoryn Colonies 0.1.0](https://github.com/Houten-Chen/stellaris-crisis-ai-restoration/raw/refs/heads/main/prethoryn-scourge/PrethorynColonies-0.1.0.bat) | [Colony conversion](prethoryn-scourge/README.md#module-1--colony-conversion-and-reinforcement-logic) |
 | II.2 · Prethoryn | Coordinate bombardment with transports within three jumps. Without nearby transports, finish one colony at a time. | [Prethoryn Fleet Hold 0.1.4](https://github.com/Houten-Chen/stellaris-crisis-ai-restoration/raw/refs/heads/main/prethoryn-scourge/PrethorynFleetHold-0.1.4.bat) | [Fleet decisions](prethoryn-scourge/README.md#module-2--ai-fixes-and-optimization) |
-| III.1 · Contingency hubs | Recover abnormal initial cores through native destruction and recount active worlds monthly, including the Heart. | [Contingency Hub Recovery 0.1.0](contingency/ContingencyHubRecovery-0.1.0.bat) | [Core states and progression](contingency/HubRecovery.md) |
+| III.1 · Contingency hubs | Recover abnormal initial cores through native destruction and recount active worlds monthly, including the Heart. | [Contingency Hub Recovery 0.1.1](contingency/ContingencyHubRecovery-0.1.1.bat) | [Core states and progression](contingency/HubRecovery.md) |
 | III.2 · Contingency AI | Prioritize space combat, protect garrison roles, coordinate transports and double army reinforcement frequency without the 140-army gate. | [Contingency Fleet Hold 0.1.4](https://github.com/Houten-Chen/stellaris-crisis-ai-restoration/raw/refs/heads/main/contingency/ContingencyFleetHold-0.1.4.bat) | [Sieges and army supply](contingency/README.md) |
 | IV.1 · Unbidden, Aberrant, Vehement | Restore protected portal lookup, faction-specific reinforcements, interrupted timers and replacement constructors. | [Extradimensional Supply 0.1.0](https://github.com/Houten-Chen/stellaris-crisis-ai-restoration/raw/refs/heads/main/unbidden/ExtradimensionalSupply-0.1.0.bat) | [Portal and supply bugs](unbidden/README.md#module-1--bug-fixes) |
 | IV.2 · Unbidden, Aberrant, Vehement | Keep fleets in orbit through bombardment and send idle constructors to eligible frontier systems. | [Extradimensional Fleet AI 0.1.2](https://github.com/Houten-Chen/stellaris-crisis-ai-restoration/raw/refs/heads/main/unbidden/ExtradimensionalFleetAI-0.1.2.bat) | [Fleet and constructor AI](unbidden/README.md#module-2--ai-fixes-and-optimization) |
@@ -42,7 +41,7 @@ Every chapter BAT is independent, works on vanilla scripts, and changes only its
 ## Install the all-in-one patch
 
 1. Close Stellaris and keep a separate copy of any campaign you plan to continue. The installer changes game scripts and never edits or backs up saves.
-2. Download [StellarisCrisisAIRestoration-0.1.7.bat](https://github.com/Houten-Chen/stellaris-crisis-ai-restoration/raw/refs/heads/main/StellarisCrisisAIRestoration-0.1.7.bat) and place it beside `stellaris.exe`. You only need this file.
+2. Download [StellarisCrisisAIRestoration-0.1.8.bat](https://github.com/Houten-Chen/stellaris-crisis-ai-restoration/raw/refs/heads/main/StellarisCrisisAIRestoration-0.1.8.bat) and place it beside `stellaris.exe`. You only need this file.
 3. Run the BAT. Choose **3** for an optional read-only check, or **1** to install everything. Keep the BAT and all `SCAR-010-*` backup and marker files together in the game folder.
 
 | Choice | What it does |
@@ -77,7 +76,7 @@ For a script review or bug report, start with the linked chapter and compare the
 
 **Design choices.** Fleet locks, the Scourge's three-jump and 200-strength rules, and removal of the Contingency army delay are gameplay changes. Nearby transports may never land, and unused Contingency transports can accumulate. The individual reports distinguish observations, inferred intent and proposed behavior.
 
-**Test status.** All 87 parsed-script tests pass. Isolated installer checks cover independent and integrated installation, repeat installation, code-block rejection, upgrade backup preservation and restoration. All nine standalone patches produce the same scripts as integrated 0.1.7; the ZIPs match their source folders. Engine pathfinding and actual reinforcement arrivals require gameplay observation.
+**Test status.** All 96 parsed-script tests pass. Isolated installer checks cover independent and integrated installation, repeat installation, code-block rejection, upgrade backup preservation and restoration. All nine standalone patches produce the same scripts as integrated 0.1.8; the ZIPs match their source folders. Engine pathfinding and actual reinforcement arrivals require gameplay observation.
 
 ## Project notes
 

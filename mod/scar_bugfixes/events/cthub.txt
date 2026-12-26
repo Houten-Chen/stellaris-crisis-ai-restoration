@@ -1,17 +1,22 @@
 namespace = cthub
 
-# Global monthly dispatch. Native activation finishes synchronously before
-# ai_invasion_ongoing can be observed by a later monthly pulse.
+# Native hubs activate in stages. Once all four are observed operational, keep
+# recovery armed through later losses, but only while the crisis is active.
 event = {
  id = cthub.1
  hide_window = yes
  is_triggered_only = yes
+ trigger = { cthub_crisis_active = yes }
  immediate = {
   if = {
-   limit = {
-    has_global_flag = ai_invasion_ongoing
-    any_country = { is_country_type = ai_empire }
+   limit = { NOT = { has_global_flag = cthub_monitoring_started } }
+   if = {
+    limit = { cthub_four_cores_ready = yes }
+    set_global_flag = cthub_monitoring_started
    }
+  }
+  if = {
+   limit = { has_global_flag = cthub_monitoring_started }
    every_galaxy_planet = {
     limit = { cthub_initial_core = yes cthub_normal = no }
     carrier_event = { id = cthub.2 }
@@ -30,8 +35,8 @@ carrier_event = {
  hide_window = yes
  is_triggered_only = yes
  trigger = {
-  has_global_flag = ai_invasion_ongoing
-  any_country = { is_country_type = ai_empire }
+  cthub_crisis_active = yes
+  has_global_flag = cthub_monitoring_started
   cthub_initial_core = yes
   cthub_normal = no
  }
@@ -51,6 +56,7 @@ country_event = {
  id = cthub.3
  hide_window = yes
  is_triggered_only = yes
+ trigger = { cthub_crisis_active = yes has_event_chain = ai_crisis_chain }
  immediate = {
   set_variable = { which = cthub_active value = 0 }
   if = {
