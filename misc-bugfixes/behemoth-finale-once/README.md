@@ -1,12 +1,10 @@
 # Behemoth finale: repeated victory prompt and duplicate projects
 
-**Miscellaneous fix 001 · standalone BAT 0.1.0 · investigated in Stellaris 4.6.2 (9281).**
+**Miscellaneous record 001 · investigated in Stellaris 4.6.2 (9281).**
 
 The final Behemoth victory prompt, `biocrisis.190`, can recur after the player chooses to keep playing. Each repeated deferral enables another `BEHEMOTH_TRANSFERENCE_PROJECT` in the Situation Log. This fix makes the prompt occur once per country while preserving the deferred route to victory.
 
-**This fix is excluded from the repository's all-in-one BAT and both Mod packages, including their Workshop releases.** It is an optional, separately downloaded patch for visitors reviewing this investigation.
-
-[Download BehemothFinaleOnce-0.1.0.bat](https://github.com/Houten-Chen/stellaris-crisis-ai-restoration/raw/refs/heads/main/misc-bugfixes/behemoth-finale-once/BehemothFinaleOnce-0.1.0.bat) · [Inspect the installer](BehemothFinaleOnce-0.1.0.bat) · [Exact one-line diff](behemoth-finale-once.patch)
+**Documentation only.** The correction was applied to the local game scripts. No installer or patch file is distributed here, and this change is excluded from the repository's all-in-one BAT and both Mod packages, including their Workshop releases.
 
 ## Cause
 
@@ -36,21 +34,11 @@ Reusing this existing flag avoids a new save-state marker and immediately recogn
 
 The annual on-action and all original completion conditions remain unchanged. The direct choice still schedules `.191` after 30 days. The deferred special project's `on_success` in `common/special_projects/05_projects_biogenesis.txt` still calls `.191` directly, so it does not need to pass the new `.190` guard.
 
-## Install or restore
+## Local correction and compatibility
 
-1. Close Stellaris.
-2. Download the BAT above and place it beside `stellaris.exe`. It is self-contained and runs offline.
-3. Run it and select an action:
+Only `events/biogenesis_crisis_events.txt` was edited, with a pre-edit backup retained. The change adds the condition shown above without changing the remainder of the file. File edits change the checksum, and game updates or Steam file verification can replace them. A mod overriding this event file can also supersede the change.
 
-| Choice | Action |
-| --- | --- |
-| **1 — Install** | Back up the original event file, then add the one guard line. Repeated installation is a no-op. |
-| **2 — Restore file** | Restore the exact original bytes if the current file still matches this installer's expected result. Refuse to overwrite later edits. Keep the backup. |
-| **3 — Check only** | Validate the required event and conditions without writing files or creating a backup. |
-
-The backup is `MISC-BFO-010-events-biogenesis_crisis_events.txt.bak` beside the BAT. Keep it for restoration. Installation also refuses to replace a conflicting pre-existing backup. An already-patched file is left alone; the installer does not invent a backup for an earlier manual installation.
-
-Only `events/biogenesis_crisis_events.txt` is edited. The installer matches the required code blocks rather than enforcing an executable version or file hash. A successful check on another version does not establish gameplay compatibility. File edits change the checksum, and game updates or Steam file verification can replace them. A mod overriding this event file can also supersede the change.
+The [Behemoth invasion restriction](../behemoth-invasion-guard/README.md) edits a different event in the same file. Both corrections are present locally. Restoring a whole-file backup taken before either change can erase later corrections; compare the current file and preserve those edits before restoration.
 
 ## Existing saves and limitations
 
@@ -62,6 +50,6 @@ Only `events/biogenesis_crisis_events.txt` is edited. The installer matches the 
 
 ## Verification
 
-The standalone BAT was exercised against isolated copies of the installed 4.6.2 event file. Checks covered the exact one-line change, a path containing spaces, read-only checking, repeated installation, preservation of the original backup, exact-byte restoration, repeated restoration, UTF-8 BOM and CRLF preservation, rejection of missing native code, rejection of a conflicting backup, and refusal to overwrite later edits during restoration.
+The local event file was compared with its pre-edit backup: the correction added exactly one condition, preserving all other bytes. The deferred victory route and native flag setter were reviewed. Subsequent application of the invasion restriction preserved this finale guard.
 
-The same one-line change was applied to the local game installation and verified against its backup. No integrated installer, Mod source, Mod archive or Workshop release was changed. **Live in-game verification remains pending.**
+No integrated installer, Mod source, Mod archive or Workshop release was changed. **Live in-game verification remains pending.**

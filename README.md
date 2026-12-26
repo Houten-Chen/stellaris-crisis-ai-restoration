@@ -80,7 +80,7 @@ For a script review or bug report, start with the linked chapter and compare the
 
 ## Project notes
 
-- [Miscellaneous bug fixes](misc-bugfixes/README.md) — separate investigations and optional standalone BATs for interested visitors; excluded from the all-in-one installer and both Mod packages.
+- [Miscellaneous bug records](misc-bugfixes/README.md) — documentation for interested visitors, with no distributed installers or patch files; excluded from the all-in-one installer and both Mod packages.
 - [Change history](CHANGELOG.md)
 - [Investigation roadmap](docs/roadmap.md)
 - [Historical investigation notes](docs/analysis.md)
